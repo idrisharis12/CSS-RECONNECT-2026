@@ -4,10 +4,12 @@
 
 Official physical mini-games briefing, rules, and printable materials for **CSSC RE:CONNECT 2026** (Annual Grand Meeting), Computer System Security Club (CSSC), UniKL MIIT.
 
-- **Date & Time:** Saturday, 26 December 2026 · 3:00 PM – 5:00 PM (Mini-Games: 3:35 PM – 4:10 PM)
+- **Date & Time:** Saturday, 16 January 2027 · 3:00 PM – 5:00 PM (Mini-Games: 3:35 PM – 4:10 PM)
+- **Theme:** `RE:WIND: THE CSSC CHRONICLES`
 - **Venue:** Banquet Hall, Level 29, UniKL MIIT
 - **Participants:** 100
-- **Programme & Activity Team:** Muhammad Idris Haris (Lead, `5222611105`), Ema (Host/Emcee), Fahim Syamil, Shafiq Izzudin
+- **Prizes:** 10 Lucky Box gifts (`RM 50.00` CSSC Club Fund — 5 Flag winning team members + 5 fastest Human Bingo winners)
+- **Programme & Activity Team:** Muhammad Idris Haris (Lead, `5222611105`), Imam (Mini-Games Host), Ema (AGM Host), Fahim Syamil, Shafiq Izzudin
 
 ## Mini-Games
 1. **Find The Crumple Flag** (`3:35 PM – 3:50 PM`): One-handed crumpled-ball hunt — teams unfold crumpled A4 balls one-handed, run every opened sheet to the Target Chair, and the first team to uncover and place the hidden **Flag** (`CSSC{CRUMPLE_FLAG_FOUND_2026}`) on their Target Chair wins as a team.

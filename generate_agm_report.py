@@ -189,7 +189,7 @@ def add_bingo_card_page(doc: Document) -> None:
     b_sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
     b_sub.paragraph_format.space_after = Pt(5)
     bs_run = b_sub.add_run(
-        "Banquet Hall, Level 29, UniKL MIIT · 26 Dec 2026  |  Goal: 3 BINGO Lines in 5 Mins · Max 1 square per person · No self-signing"
+        "Banquet Hall, Level 29, UniKL MIIT · 16 Jan 2027  |  Goal: 3 BINGO Lines in 5 Mins · Max 1 square per person · No self-signing"
     )
     bs_run.font.name = "Calibri"
     bs_run.font.size = Pt(8.8)
