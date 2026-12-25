@@ -288,9 +288,9 @@ def build_report() -> None:
     foul_tbl = doc.add_table(rows=len(foul_rows) + 1, cols=3)
     style_table(foul_tbl, [4.2, 7.6, 6.0], foul_headers, foul_rows)
 
-    add_heading(doc, "2.4 How Winners Are Decided & Tie-Breaker (3 Winner Gifts)", level=2)
+    add_heading(doc, "2.4 How Winners Are Decided & Tie-Breaker (Winning Team Prize)", level=2)
     add_bullet(doc, "Valid Score Only: ", "At the final whistle, Lane Referees (Fahim Syamil & Shafiq Izzudin) count only valid items on the Target Chair (Mode A: fully unfolded flat untorn sheet; Mode B: tight compact ball; fouled items are removed and score 0).")
-    add_bullet(doc, "Heat-to-Final Bracket: ", "Heat 1 (Mode A Unfold) winner and Heat 2 (Mode B Crumple) winner advance to the Grand Final (Combo: Crumple & Unfold). Top 3 winning team representatives/captains receive 3 Winner Gifts.")
+    add_bullet(doc, "Heat-to-Final Bracket: ", "Heat 1 (Mode A Unfold) winner and Heat 2 (Mode B Crumple) winner advance to the Grand Final (Combo: Crumple & Unfold). The Grand Final winning team takes the Paper Crumble team prize (1 of the 6 Mini Game Winner Gifts).")
     add_bullet(doc, "1v1 Sudden-Death Tie-Breaker: ", "If tied, each tied team nominates 1 captain to complete 1 full one-handed Crumple -> Unfold cycle; first captain to lay an untorn flat sheet cleanly on the Target Chair wins.")
 
     # 3. Mini-Game 2: CSSC RE:CONNECT 2026 Human Bingo
@@ -303,17 +303,17 @@ def build_report() -> None:
     )
 
     add_heading(doc, "3.1 Capacity, Setup & How to Play", level=2)
-    add_bullet(doc, "Participant Capacity: ", "Up to 100 participants simultaneously across the Banquet Hall (3:50 PM – 4:10 PM).")
+    add_bullet(doc, "Participant Capacity & Timer: ", "Up to 100 participants simultaneously across the Banquet Hall (3:50 PM – 4:10 PM), with an active 3–5 minute round timer.")
     add_bullet(doc, "Step 1 — Card Prep: ", "Distribute 1 printed 5×5 CSSC Bingo card (Page 3) and 1 pen per attendee. Write your own Name & Batch/Semester at the top.")
     add_bullet(doc, "Step 2 — Mingle & Verify: ", "Walk around and talk to peers (including outgoing 2026 and incoming 2027 committee). Find someone who genuinely matches a prompt, write their name, and get their initials.")
     add_bullet(doc, "Step 3 — Center Square (#13): ", "The center star square requires a signature from a CSSC High Committee member (2026 or 2027).")
     add_bullet(doc, "Step 4 — Call 'BINGO!' & Live Check: ", "First participants to complete a 5-square line (horizontal, vertical, or diagonal) shout 'BINGO!' and bring their card to Ema & Idris on stage.")
 
-    add_heading(doc, "3.2 Anti-Cheat Rules, How Winners Are Decided & Tie-Breaker (3 Winner Gifts)", level=2)
+    add_heading(doc, "3.2 Anti-Cheat Rules, How Winners Are Decided & Tie-Breaker (5 Winner Gifts)", level=2)
     add_bullet(doc, "No Self-Signing & Max 1 Square Per Person: ", "You cannot sign your own card, and each attendee may sign at most ONE square on your card.")
-    add_bullet(doc, "Order of Finish (1st, 2nd, 3rd): ", "First 3 attendees to complete a valid 5-square line (horizontal, vertical, or diagonal), shout 'BINGO!', and reach the MC Stage (Ema & Idris) are verified in exact arrival order.")
-    add_bullet(doc, "Live 5-Person MC Verification: ", "Ema/Idris check 5 unique signatures (valid 2026/2027 High Committee signature if #13 is used) and read all 5 names aloud; all 5 peers must raise their hand to confirm. Any invalid line is voided and the next caller moves up.")
-    add_bullet(doc, "Simultaneous Tie-Breaker & Prizes: ", "If two callers tie for the 3rd prize slot, whoever has more total unique signed squares on their card wins; if still tied, a 10-second CSSC trivia question from Ema decides it. Total 6 Mini Game Winner Gifts (3 + 3 @ RM 5.00 = RM 30.00) are awarded at 4:30 PM.")
+    add_bullet(doc, "Top 5 Fastest Within 3–5 Minutes: ", "Host Ema sets a 3–5 minute timer. The 5 fastest participants to complete a valid 5-square line, shout 'BINGO!', and pass verification within the time limit win (5 of the 6 Mini Game Winner Gifts).")
+    add_bullet(doc, "Live 5-Person MC Verification: ", "Ema/Idris check 5 unique signatures (valid 2026/2027 High Committee signature if #13 is used) and read all 5 names aloud; all 5 peers must raise their hand to confirm. Invalid lines are voided and the next caller moves up.")
+    add_bullet(doc, "Time-Expiry Fallback & Tie-Breaker: ", "If fewer than 5 finish before time expires, remaining slots go to participants with the most unique verified signed squares; simultaneous ties are decided by total signed squares or a 10-second CSSC trivia question (total 6 gifts: 5 Bingo + 1 Crumble team @ RM 5.00 = RM 30.00).")
 
     # Page 4: Standalone Printable 5x5 Human Bingo Card
     doc.add_page_break()

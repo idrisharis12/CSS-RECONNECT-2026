@@ -967,7 +967,7 @@
               <li><strong>Strict No-Assist Rule:</strong> Non-dominant hand stays behind your back; no pressing against chest, thigh, or chair; torn sheets in Mode A score 0.</li>
             </ul>
             <div style="margin-top:12px; padding:11px 14px; border-radius:10px; background:var(--gold-soft); border:2px solid var(--gold);">
-              <strong style="color:#92400E; font-size:0.9rem; display:block; margin-bottom:3px;">How Winners Are Decided (3 Gifts)</strong>
+              <strong style="color:#92400E; font-size:0.9rem; display:block; margin-bottom:3px;">How Winners Are Decided (Winning Team Prize)</strong>
               <p style="font-size:0.84rem; color:var(--ink); line-height:1.38;">
                 <strong>Valid Count Only:</strong> Fahim &amp; Shafiq count only valid flat sheets (Mode A) or tight balls (Mode B) on the Target Chair at the whistle.<br/>
                 <strong>Bracket &amp; Tie-Breaker:</strong> Heat 1 &amp; Heat 2 winners advance to the Grand Final (Combo). Ties are settled by <strong>1v1 Sudden-Death</strong> (1 full Crumple → Unfold cycle).
@@ -1184,12 +1184,25 @@
           </div>
         </div>
 
-        <div class="card" style="margin-top:14px; background:var(--gold-soft); border-color:var(--gold); padding:14px 18px;">
-          <span class="badge badge-gold" style="background:#FFFFFF; margin-bottom:6px;">How Winners Are Decided (3 Gifts — 1st, 2nd &amp; 3rd Place)</span>
-          <p style="font-size:0.9rem; color:var(--ink); line-height:1.42;">
-            <strong>Order of Finish:</strong> First 3 callers to reach the MC Stage with a verified 5-square line win in arrival order (any invalid/duplicate line is voided and the next caller moves up).
-            <strong>Tie-Breaker:</strong> If two callers tie for the last prize slot, whoever has <strong>more total unique signed squares</strong> wins; if still tied, a 10-second CSSC trivia question from Ema decides it.
-          </p>
+        <div class="card" style="margin-top:14px; background:var(--gold-soft); border-color:var(--gold); padding:14px 18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+          <div style="flex:1; min-width:300px;">
+            <span class="badge badge-gold" style="background:#FFFFFF; margin-bottom:6px;">How Winners Are Decided — 3–5 Min Timer · Top 5 Fastest Win (5 Gifts)</span>
+            <p style="font-size:0.89rem; color:var(--ink); line-height:1.42;">
+              <strong>5 Fastest Within Time Limit:</strong> Host Ema sets a <strong>3 or 5 minute</strong> round timer. The <strong>5 fastest participants</strong> to complete a valid 5-square line and pass live 5-person verification before time runs out win.<br/>
+              <strong>Time-Expiry &amp; Tie-Breaker:</strong> If fewer than 5 finish in time, remaining slots go to cards with the <strong>most unique verified signed squares</strong>; ties are settled by total signed squares or a 10-second CSSC trivia question.
+            </p>
+          </div>
+          <div style="background:#FFFFFF; border:2px solid var(--gold); border-radius:12px; padding:10px 14px; text-align:center; min-width:220px;">
+            <div style="font-size:0.74rem; font-weight:800; color:#92400E; text-transform:uppercase; letter-spacing:0.04em;">Bingo Round Timer</div>
+            <div id="hb-timer-readout" style="font-size:1.85rem; font-weight:800; color:var(--cobalt); margin:2px 0;">03:00</div>
+            <div class="btn-row" style="margin-top:4px; justify-content:center; gap:5px;">
+              <button style="padding:4px 9px; font-size:0.78rem;" onclick="setHbTimer(180)">3m</button>
+              <button style="padding:4px 9px; font-size:0.78rem;" onclick="setHbTimer(300)">5m</button>
+              <button class="btn-primary" style="padding:4px 9px; font-size:0.78rem;" id="hb-t-start">Start</button>
+              <button style="padding:4px 9px; font-size:0.78rem;" id="hb-t-pause">Pause</button>
+              <button style="padding:4px 9px; font-size:0.78rem;" id="hb-t-reset">Reset</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1643,6 +1656,29 @@
     };
     document.getElementById("timer-pause").onclick = () => { clearInterval(timerInt); timerInt = null; };
     document.getElementById("timer-reset").onclick = () => setRoundTimer(timerTotal);
+
+    // --- SLIDE 6: HUMAN BINGO 3m / 5m TIMER ---
+    let hbTotal = 180, hbLeft = 180, hbTimerInt = null;
+    const hbReadout = document.getElementById("hb-timer-readout");
+    function renderHbTimer() {
+      const m = String(Math.floor(hbLeft / 60)).padStart(2, "0");
+      const s = String(hbLeft % 60).padStart(2, "0");
+      hbReadout.textContent = `${m}:${s}`;
+      hbReadout.style.color = hbLeft <= 30 ? "#E8453C" : "#1B3B82";
+    }
+    function setHbTimer(sec) {
+      clearInterval(hbTimerInt); hbTimerInt = null;
+      hbTotal = sec; hbLeft = sec; renderHbTimer();
+    }
+    document.getElementById("hb-t-start").onclick = () => {
+      if (hbTimerInt || hbLeft <= 0) return;
+      hbTimerInt = setInterval(() => {
+        hbLeft = Math.max(0, hbLeft - 1); renderHbTimer();
+        if (hbLeft === 0) { clearInterval(hbTimerInt); hbTimerInt = null; }
+      }, 1000);
+    };
+    document.getElementById("hb-t-pause").onclick = () => { clearInterval(hbTimerInt); hbTimerInt = null; };
+    document.getElementById("hb-t-reset").onclick = () => setHbTimer(hbTotal);
 
     const scores = { a: 0, b: 0 };
     function bumpScore(team, delta) {
