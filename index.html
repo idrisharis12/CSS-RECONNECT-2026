@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSSC RE:CONNECT 2026 — Interactive 2D &amp; 3D Mini-Games Briefing</title>
+  <script src="./gsap.min.js"></script>
+  <style>
+    :root {
+      --bg: #F7F9FC;
+      --surface: #FFFFFF;
+      --surface-alt: #F1F5F9;
+      --ink: #0F172A;
+      --muted: #475569;
+      --border: #CBD5E1;
+      --cobalt: #1B3B82;
+      --cobalt-soft: #E8EEF9;
+      --coral: #E8453C;
+      --coral-soft: #FEECEB;
+      --emerald: #0E9F6E;
+      --emerald-soft: #E6F7F1;
+      --gold: #F59E0B;
+      --gold-soft: #FEF3C7;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", "Liberation Sans", "DejaVu Sans", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: calc(100vh - 64px);
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 26px 44px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      overflow-y: auto;
+    }
+
+    .slide.is-active {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 1260px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: clamp(1.9rem, 3.4vw, 3rem);
+      line-height: 1.12;
+      font-weight: 800;
+      color: var(--cobalt);
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      font-size: clamp(1.38rem, 2.2vw, 1.95rem);
+      line-height: 1.18;
+      font-weight: 800;
+      color: var(--cobalt);
+      margin-bottom: 6px;
+    }
+
+    h3 {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    p {
+      font-size: 0.98rem;
+      line-height: 1.46;
+      color: var(--muted);
+    }
+
+    .lead {
+      font-size: 1.08rem;
+      max-width: 72ch;
+      margin-top: 10px;
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    .card-cobalt { border-color: var(--cobalt); }
+    .card-coral { border-color: var(--coral); background: #FFFDFD; }
+    .card-emerald { border-color: var(--emerald); background: #FCFFFE; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .badge-cobalt { background: var(--cobalt-soft); color: var(--cobalt); }
+    .badge-coral { background: var(--coral-soft); color: var(--coral); }
+    .badge-emerald { background: var(--emerald-soft); color: var(--emerald); }
+    .badge-gold { background: var(--gold-soft); color: #92400E; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+      align-items: center;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      border: 2px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 14px;
+      cursor: pointer;
+      background: var(--surface);
+      color: var(--ink);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover { background: var(--surface-alt); border-color: var(--cobalt); }
+    button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+    .btn-primary { background: var(--cobalt); color: #FFFFFF; border-color: var(--cobalt); }
+    .btn-primary:hover { background: #142D66; border-color: #142D66; }
+    .btn-coral { background: var(--coral); color: #FFFFFF; border-color: var(--coral); }
+    .btn-coral:hover { background: #C8372F; border-color: #C8372F; }
+    .btn-emerald { background: var(--emerald); color: #FFFFFF; border-color: var(--emerald); }
+    .btn-emerald:hover { background: #0A7D56; border-color: #0A7D56; }
+
+    /* Segmented Toggles */
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: none;
+    }
+
+    .seg-btn.is-on {
+      background: var(--cobalt);
+      color: #FFFFFF;
+    }
+
+    .seg-btn.is-on-coral {
+      background: var(--coral);
+      color: #FFFFFF;
+    }
+
+    .toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    ul.clean {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 6px;
+    }
+
+    ul.clean li {
+      position: relative;
+      padding-left: 17px;
+      font-size: 0.92rem;
+      line-height: 1.38;
+      color: var(--ink);
+    }
+
+    ul.clean li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cobalt);
+    }
+
+    /* Stage Layouts */
+    .court-layout {
+      display: grid;
+      grid-template-columns: 1.58fr 1fr;
+      gap: 16px;
+      margin-top: 10px;
+      align-items: start;
+    }
+
+    .stage-box {
+      position: relative;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      min-height: 410px;
+      overflow: hidden;
+    }
+
+    .stage-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .hidden-view { display: none !important; }
+
+    /* 3D Isometric Viewport */
+    .iso-viewport {
+      position: relative;
+      width: 100%;
+      height: 392px;
+      background: radial-gradient(circle at 50% 35%, #FFFFFF 0%, #E2E8F0 100%);
+      border-radius: 10px;
+      overflow: hidden;
+      perspective: 1100px;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .iso-viewport:active { cursor: grabbing; }
+
+    .iso-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .iso-hud-pill {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--cobalt);
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .iso-hud-pill button {
+      padding: 3px 8px;
+      font-size: 0.76rem;
+      border-radius: 6px;
+    }
+
+    .iso-world {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      width: 560px;
+      height: 340px;
+      margin-left: -280px;
+      margin-top: -170px;
+      transform-style: preserve-3d;
+      transform: rotateX(56deg) rotateZ(-32deg);
+    }
+
+    .iso-floor {
+      position: absolute;
+      inset: 0;
+      background: #F8FAFC;
+      border: 3px solid #94A3B8;
+      border-radius: 14px;
+      box-shadow: 0 22px 0 #94A3B8, 0 32px 35px rgba(15, 23, 42, 0.22);
+      transform-style: preserve-3d;
+    }
+
+    .iso-lane {
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      height: 130px;
+      border-radius: 10px;
+      border: 2px dashed rgba(15, 23, 42, 0.22);
+    }
+
+    .iso-lane-a { top: 26px; background: rgba(232, 69, 60, 0.08); border-color: rgba(232, 69, 60, 0.45); }
+    .iso-lane-b { bottom: 26px; background: rgba(14, 159, 110, 0.08); border-color: rgba(14, 159, 110, 0.45); }
+
+    .iso-floor-label {
+      position: absolute;
+      left: 14px;
+      top: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    /* 3D Chair Object */
+    .iso-chair {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      transform-style: preserve-3d;
+    }
+
+    .chair-seat {
+      position: absolute;
+      inset: 0;
+      background: #FFFFFF;
+      border: 2.5px solid #334155;
+      border-radius: 6px;
+      transform: translateZ(24px);
+      box-shadow: 0 0 8px rgba(15,23,42,0.12);
+    }
+
+    .chair-back {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 48px;
+      height: 30px;
+      background: #CBD5E1;
+      border: 2px solid #334155;
+      border-radius: 5px 5px 0 0;
+      transform-origin: bottom center;
+      transform: translateY(-28px) translateZ(24px) rotateX(90deg);
+    }
+
+    .chair-shadow {
+      position: absolute;
+      inset: 2px;
+      background: rgba(15, 23, 42, 0.14);
+      border-radius: 6px;
+      transform: translateZ(1px);
+    }
+
+    .chair-tag {
+      position: absolute;
+      left: -14px;
+      right: -14px;
+      bottom: -24px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #1E293B;
+      background: rgba(255,255,255,0.88);
+      border-radius: 5px;
+      padding: 1px 4px;
+      transform: translateZ(2px);
+    }
+
+    /* 3D Standing Player */
+    .iso-player {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      margin-left: -17px;
+      margin-top: -17px;
+      transform-style: preserve-3d;
+    }
+
+    .p-shadow {
+      position: absolute;
+      inset: 2px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.25);
+      transform: translateZ(1px);
+    }
+
+    .p-body {
+      position: absolute;
+      left: -5px;
+      top: 3px;
+      width: 44px;
+      height: 36px;
+      border-radius: 10px;
+      border: 2.5px solid #FFFFFF;
+      transform-origin: bottom center;
+      transform: translateZ(6px) rotateX(-90deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9.5px;
+      font-weight: 900;
+      color: #FFFFFF;
+      box-shadow: 0 6px 12px rgba(15,23,42,0.22);
+    }
+
+    .p-head {
+      position: absolute;
+      left: 7px;
+      top: -18px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2.5px solid #FFFFFF;
+      transform-origin: bottom center;
+      transform: translateZ(46px) rotateX(-90deg);
+    }
+
+    .p-locked-arm {
+      position: absolute;
+      left: -6px;
+      top: 14px;
+      width: 10px;
+      height: 14px;
+      border-radius: 5px;
+      background: #1B3B82;
+      transform-origin: bottom center;
+      transform: translateZ(20px) rotateX(-90deg);
+    }
+
+    /* 3D Morphing Paper Object */
+    .iso-paper {
+      position: absolute;
+      width: 28px;
+      height: 22px;
+      margin-left: -14px;
+      margin-top: -11px;
+      transform-style: preserve-3d;
+      transform: translate3d(172px, 90px, 34px);
+    }
+
+    .iso-paper-ball {
+      position: absolute;
+      left: 2px;
+      top: -1px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #CBD5E1 65%, #94A3B8 100%);
+      border: 2px solid #E8453C;
+      box-shadow: 0 4px 8px rgba(15,23,42,0.25);
+    }
+
+    .iso-paper-sheet {
+      position: absolute;
+      left: -4px;
+      top: -3px;
+      width: 36px;
+      height: 26px;
+      border-radius: 2px;
+      background: #FFFFFF;
+      border: 2px solid #1B3B82;
+      box-shadow: 0 4px 10px rgba(15,23,42,0.2);
+    }
+
+    /* 3D Banquet Hall Stage Podium */
+    .iso-stage-podium {
+      position: absolute;
+      left: 190px;
+      top: 14px;
+      width: 180px;
+      height: 54px;
+      background: #1B3B82;
+      border: 2px solid #FFFFFF;
+      border-radius: 8px;
+      transform: translateZ(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 14px 0 #0F2354;
+    }
+
+    .iso-callout {
+      position: absolute;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      transform-origin: bottom center;
+      transform: translateZ(66px) rotateX(-90deg);
+      white-space: nowrap;
+      box-shadow: 0 6px 14px rgba(15,23,42,0.2);
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .step-pill {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      font-size: 0.89rem;
+      line-height: 1.33;
+      color: var(--muted);
+    }
+
+    .step-pill strong { color: var(--ink); display: block; margin-bottom: 2px; }
+
+    .step-pill.is-now {
+      border-color: var(--cobalt);
+      background: var(--cobalt-soft);
+      color: var(--ink);
+    }
+
+    /* Slide 4: Timer + Scoreboard */
+    .timer-box { display: flex; align-items: center; gap: 18px; margin-top: 8px; }
+    .timer-ring-wrap { position: relative; width: 132px; height: 132px; flex-shrink: 0; }
+    .timer-readout {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--cobalt);
+    }
+    .timer-readout small { font-size: 0.7rem; font-weight: 700; color: var(--muted); }
+    .score-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .score-card { border: 2px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; background: var(--surface-alt); }
+    .score-num { font-size: 2rem; font-weight: 800; margin: 2px 0; }
+
+    /* Slide 5: Pattern Mini-Grid */
+    .mini-grid { display: grid; grid-template-columns: repeat(5, 34px); gap: 5px; margin-top: 10px; }
+    .mini-cell {
+      width: 34px; height: 34px; border-radius: 7px; border: 2px solid var(--border);
+      background: var(--surface-alt); display: flex; align-items: center; justify-content: center;
+      font-size: 0.74rem; font-weight: 700; color: var(--muted);
+    }
+    .mini-cell.lit { background: var(--emerald); border-color: var(--emerald); color: #FFFFFF; }
+
+    /* Slide 7: Interactive 5x5 Bingo Card */
+    .bingo-header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+    .bingo-board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; margin-top: 6px; }
+    .bingo-col-head {
+      background: var(--cobalt); color: #FFFFFF; text-align: center; font-weight: 800;
+      font-size: 1rem; padding: 5px; border-radius: 8px;
+    }
+    .bingo-cell {
+      position: relative; background: var(--surface); border: 2px solid var(--border); border-radius: 10px;
+      padding: 8px 6px; min-height: 70px; display: flex; flex-direction: column; justify-content: center;
+      align-items: center; text-align: center; font-size: 0.79rem; font-weight: 600; line-height: 1.22;
+      color: var(--ink); cursor: pointer; user-select: none;
+    }
+    .bingo-cell:hover { border-color: var(--cobalt); background: var(--cobalt-soft); }
+    .bingo-cell.is-center { background: var(--gold-soft); border-color: var(--gold); color: #78350F; }
+    .bingo-cell.stamped { background: var(--emerald-soft); border-color: var(--emerald); color: #065F46; }
+    .bingo-cell.winning { background: var(--gold-soft); border-color: var(--gold); color: #78350F; }
+    .stamp-mark { margin-top: 3px; font-size: 0.7rem; font-weight: 800; color: var(--emerald); display: none; }
+    .bingo-cell.stamped .stamp-mark { display: inline-block; }
+    .bingo-banner {
+      display: none; margin-top: 8px; padding: 9px 14px; border-radius: 10px;
+      background: var(--gold-soft); border: 2px solid var(--gold); color: #78350F;
+      font-weight: 800; text-align: center;
+    }
+
+    /* Bottom Controls */
+    .nav-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; height: 64px;
+      background: var(--surface); border-top: 2px solid var(--border);
+      padding: 0 28px; display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; z-index: 20;
+    }
+    .nav-dots { display: flex; align-items: center; gap: 7px; }
+    .dot { width: 11px; height: 11px; border-radius: 999px; border: none; padding: 0; background: var(--border); }
+    .dot.is-current { width: 28px; background: var(--cobalt); }
+    .nav-meta { font-size: 0.9rem; font-weight: 700; color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .slide { padding: 16px 16px 20px; }
+      .grid-2, .grid-4, .court-layout { grid-template-columns: 1fr; }
+      .bingo-cell { min-height: 58px; font-size: 0.7rem; padding: 5px 4px; }
+    }
+
+    @media print {
+      .nav-bar, .no-print { display: none !important; }
+      html, body, .deck { height: auto; overflow: visible; background: #FFFFFF; }
+      .slide { display: none; position: static; visibility: visible; opacity: 1; }
+      .slide.is-active { display: block; padding: 8px; }
+      .bingo-cell { min-height: 88px; border-color: #1B3B82; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" id="deck">
+
+    <!-- SLIDE 1: HERO -->
+    <section class="slide is-active" id="slide-1" data-title="Briefing">
+      <div class="slide-inner">
+        <span class="badge badge-cobalt hero-item">CSSC RE:CONNECT 2026 · Annual Grand Meeting · UniKL MIIT</span>
+        <h1 class="hero-item">Physical Mini-Games — 2D &amp; 3D Rules Guide</h1>
+        <p class="lead hero-item">
+          Saturday, 26 Dec 2026 · <strong>Banquet Hall, Level 29, UniKL MIIT</strong> · 100 Participants · Mini-Games Block: <strong>3:35 PM – 4:10 PM</strong>.<br/>
+          Programme &amp; Activity Team: <strong>Idris (Lead)</strong>, <strong>Ema (Host)</strong>, <strong>Fahim Syamil</strong> &amp; <strong>Shafiq Izzudin</strong>.
+        </p>
+
+        <div class="grid-2 hero-item" style="margin-top: 22px;">
+          <div class="card card-coral">
+            <span class="badge badge-coral">3:35 PM – 3:50 PM · Dual-Mode Relay</span>
+            <h3>Mini-Game 1: Paper Crumble / Uncrumble</h3>
+            <p>
+              <strong>Mode A (TikTok Unfold):</strong> Open a pre-crumpled ball into a flat sheet using <strong>one hand only</strong>.<br/>
+              <strong>Mode B (Classic Crumple):</strong> Crumple a flat sheet into a tight ball one-handed.
+            </p>
+            <div class="btn-row">
+              <button class="btn-coral" onclick="goToSlide(2)">2D &amp; 3D Court Demo</button>
+              <button onclick="goToSlide(3)">Live Timer &amp; Score</button>
+            </div>
+          </div>
+
+          <div class="card card-emerald">
+            <span class="badge badge-emerald">3:50 PM – 4:10 PM · Whole-Hall Ice-Breaker</span>
+            <h3>Mini-Game 2: CSSC RE:CONNECT Human Bingo</h3>
+            <p>100 members, outgoing 2026 EXCO, and incoming 2027 committee mingle across Level 29 Banquet Hall to match 25 cybersecurity &amp; CSSC prompts.</p>
+            <div class="btn-row">
+              <button class="btn-emerald" onclick="goToSlide(4)">2D &amp; 3D Hall Demo</button>
+              <button onclick="goToSlide(6)">Playable 5×5 CSSC Card</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: OVERVIEW -->
+    <section class="slide" id="slide-2" data-title="Overview">
+      <div class="slide-inner">
+        <h2>CSSC RE:CONNECT 2026 — Activity Block Overview</h2>
+        <p>Scheduled right after the High Committee handover (3:35 PM) and before Mi Goreng &amp; Sirap Ice refreshments (4:10 PM).</p>
+
+        <div class="grid-4">
+          <div class="card">
+            <span class="badge badge-coral">Mini-Game 1 · 3:35–3:50 PM</span>
+            <h3>Paper Crumble / Uncrumble</h3>
+            <p>2–4 teams × 5–8 players/heat. Heat 1 uses <strong>Mode A (Unfold)</strong>, Heat 2 uses <strong>Mode B (Crumple)</strong>, Final uses Combo.</p>
+          </div>
+          <div class="card">
+            <span class="badge badge-coral">Lane Officials</span>
+            <h3>2-Chair Lanes</h3>
+            <p>2 chairs per lane (Start + Target) in front of stage. Referees: <strong>Fahim Syamil</strong> &amp; <strong>Shafiq Izzudin</strong>.</p>
+          </div>
+          <div class="card">
+            <span class="badge badge-emerald">Mini-Game 2 · 3:50–4:10 PM</span>
+            <h3>CSSC Human Bingo</h3>
+            <p>All 100 attendees in Banquet Hall play together. 25 CSSC, Linux/CTF, and UniKL MIIT prompts.</p>
+          </div>
+          <div class="card">
+            <span class="badge badge-gold">Prizes · 4:30 PM</span>
+            <h3>6 Winner Gifts</h3>
+            <p>RM 40.00 game supplies + RM 30.00 for 6 Mini Game Winner Gifts (RM 5.00 each, CSSC Club Fund).</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 16px; background: var(--surface-alt);">
+          <h3>Projector Briefing Tip</h3>
+          <p>Switch between <strong>2D Top-Down</strong> and <strong>3D Isometric</strong> on Slide 3 &amp; Slide 5 (you can drag to orbit the 3D Banquet Hall!) so players immediately understand the rules before the whistle.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: PAPER CRUMBLE / UNCRUMBLE — 2D + 3D DUAL-MODE -->
+    <section class="slide" id="slide-3" data-title="Paper Crumble 2D/3D">
+      <div class="slide-inner">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2>Mini-Game 1 — 2D &amp; 3D Dual-Mode Simulation</h2>
+            <p id="pc-subtitle">Mode A (TikTok Unfold): Grab 1 crumpled ball → unfold flat with ONE hand → place on Target Chair.</p>
+          </div>
+          <div class="btn-row" style="margin-top:0;">
+            <button class="btn-primary" id="pc-play">Play</button>
+            <button id="pc-pause">Pause</button>
+            <button id="pc-step">Next Step</button>
+            <button id="pc-reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="seg-group" role="group" aria-label="View dimension">
+            <button class="seg-btn is-on" id="pc-view-2d" onclick="setPcView('2d')">2D Top-Down</button>
+            <button class="seg-btn" id="pc-view-3d" onclick="setPcView('3d')">3D Isometric</button>
+          </div>
+          <div class="seg-group" role="group" aria-label="Game mode">
+            <button class="seg-btn is-on-coral" id="pc-mode-unfold" onclick="setPcMode('unfold')">Mode A: Unfold Ball → Sheet (TikTok)</button>
+            <button class="seg-btn" id="pc-mode-crumple" onclick="setPcMode('crumple')">Mode B: Crumple Sheet → Ball</button>
+          </div>
+        </div>
+
+        <div class="court-layout">
+          <div class="stage-box">
+            <!-- 2D SVG STAGE -->
+            <div id="pc-2d-stage">
+              <svg viewBox="0 0 760 390" xmlns="http://www.w3.org/2000/svg" aria-label="Paper Crumble 2D Court">
+                <rect x="6" y="6" width="748" height="378" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+                <line x1="24" y1="195" x2="736" y2="195" stroke="#94A3B8" stroke-width="2" stroke-dasharray="10 8"/>
+                <text x="32" y="34" font-size="14" font-weight="800" fill="#E8453C">TEAM A LANE (CORAL)</text>
+                <text x="32" y="222" font-size="14" font-weight="800" fill="#0E9F6E">TEAM B LANE (EMERALD)</text>
+
+                <!-- Team A Queue -->
+                <circle cx="72" cy="116" r="18" fill="#FEECEB" stroke="#E8453C" stroke-width="2.5"/>
+                <text x="72" y="121" text-anchor="middle" font-size="12" font-weight="800" fill="#E8453C">P3</text>
+                <circle cx="122" cy="116" r="18" fill="#FEECEB" stroke="#E8453C" stroke-width="2.5"/>
+                <text x="122" y="121" text-anchor="middle" font-size="12" font-weight="800" fill="#E8453C">P2</text>
+
+                <!-- Team A Start Chair -->
+                <rect x="236" y="88" width="72" height="56" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="2.5"/>
+                <rect x="246" y="80" width="52" height="10" rx="3" fill="#CBD5E1"/>
+                <!-- Start Supply: Balls (Mode A) vs Flat Sheets (Mode B) -->
+                <g id="pc-supply-balls-a">
+                  <circle cx="260" cy="116" r="9" fill="#E2E8F0" stroke="#64748B" stroke-width="1.6"/>
+                  <circle cx="282" cy="112" r="9" fill="#FFFFFF" stroke="#1B3B82" stroke-width="1.8"/>
+                  <circle cx="272" cy="126" r="9" fill="#F1F5F9" stroke="#64748B" stroke-width="1.6"/>
+                </g>
+                <g id="pc-supply-sheets-a" opacity="0">
+                  <rect x="253" y="102" width="36" height="24" rx="2" fill="#E2E8F0" stroke="#64748B" stroke-width="1.5"/>
+                  <rect x="257" y="99" width="36" height="24" rx="2" fill="#FFFFFF" stroke="#1B3B82" stroke-width="1.6"/>
+                </g>
+                <text id="pc-start-label-a" x="272" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">Start Chair (Balls)</text>
+
+                <!-- Team A Target Chair -->
+                <rect x="556" y="88" width="78" height="56" rx="8" fill="#FFFFFF" stroke="#E8453C" stroke-width="2.5"/>
+                <text id="pc-target-label-a" x="595" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#E8453C">Target Chair (Flat)</text>
+                <!-- Existing Target Pile -->
+                <g id="pc-target-sheets-a">
+                  <rect x="576" y="103" width="36" height="24" rx="2" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6"/>
+                  <rect id="pc-landed-sheet-a" x="579" y="100" width="36" height="24" rx="2" fill="#FEECEB" stroke="#E8453C" stroke-width="2" opacity="0"/>
+                </g>
+                <g id="pc-target-balls-a" opacity="0">
+                  <circle cx="578" cy="116" r="10" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+                  <circle cx="604" cy="120" r="10" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>
+                  <circle id="pc-landed-ball-a" cx="592" cy="106" r="11" fill="#FEECEB" stroke="#E8453C" stroke-width="2" opacity="0"/>
+                </g>
+
+                <!-- Active Player A -->
+                <g id="pc-player-a" transform="translate(185, 116)">
+                  <path d="M -8 -16 Q -26 0 -8 14" fill="none" stroke="#1B3B82" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="0" cy="0" r="21" fill="#E8453C" stroke="#FFFFFF" stroke-width="3"/>
+                  <text x="0" y="5" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">P1</text>
+                  <line x1="18" y1="6" x2="38" y2="6" stroke="#0F172A" stroke-width="4.5" stroke-linecap="round"/>
+                </g>
+
+                <!-- Active Morphing Paper A -->
+                <g id="pc-paper-a" transform="translate(274, 112)">
+                  <rect id="pc-sheet-a" x="-17" y="-12" width="34" height="24" rx="2" fill="#FFFFFF" stroke="#1B3B82" stroke-width="2"/>
+                  <circle id="pc-ball-a" cx="0" cy="0" r="12" fill="#FFFFFF" stroke="#E8453C" stroke-width="2.5"/>
+                  <path id="pc-crease-a" d="M -6 -4 L 5 4 M -4 5 L 6 -5" stroke="#94A3B8" stroke-width="1.8"/>
+                </g>
+
+                <!-- Referee -->
+                <g transform="translate(692, 116)">
+                  <rect x="-24" y="-20" width="48" height="40" rx="10" fill="#1B3B82"/>
+                  <text x="0" y="5" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">FAHIM</text>
+                </g>
+
+                <!-- Team B Context -->
+                <circle cx="72" cy="300" r="18" fill="#E6F7F1" stroke="#0E9F6E" stroke-width="2.5"/>
+                <text x="72" y="305" text-anchor="middle" font-size="12" font-weight="800" fill="#0E9F6E">P3</text>
+                <circle cx="122" cy="300" r="18" fill="#E6F7F1" stroke="#0E9F6E" stroke-width="2.5"/>
+                <text x="122" y="305" text-anchor="middle" font-size="12" font-weight="800" fill="#0E9F6E">P2</text>
+
+                <rect x="236" y="272" width="72" height="56" rx="8" fill="#FFFFFF" stroke="#475569" stroke-width="2.5"/>
+                <text x="272" y="346" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">Start Chair</text>
+
+                <g transform="translate(360, 300)">
+                  <path d="M -8 -16 Q -26 0 -8 14" fill="none" stroke="#1B3B82" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="0" cy="0" r="21" fill="#0E9F6E" stroke="#FFFFFF" stroke-width="3"/>
+                  <text x="0" y="5" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">P1</text>
+                </g>
+
+                <rect x="556" y="272" width="78" height="56" rx="8" fill="#FFFFFF" stroke="#0E9F6E" stroke-width="2.5"/>
+                <text x="595" y="346" text-anchor="middle" font-size="12" font-weight="700" fill="#0E9F6E">Target Chair</text>
+
+                <g transform="translate(692, 300)">
+                  <rect x="-26" y="-20" width="52" height="40" rx="10" fill="#1B3B82"/>
+                  <text x="0" y="5" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">SHAFIQ</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- 3D ISOMETRIC STAGE -->
+            <div id="pc-3d-stage" class="iso-viewport hidden-view">
+              <div class="iso-hud">
+                <span class="iso-hud-pill">3D Banquet Hall Court · Drag to orbit</span>
+                <span class="iso-hud-pill">
+                  <button onclick="rotateIso('pc', -22)">↺</button>
+                  <button onclick="rotateIso('pc', 22)">↻</button>
+                  <button onclick="resetIso('pc')">Reset 3D</button>
+                </span>
+              </div>
+              <div class="iso-world" id="pc-iso-world">
+                <div class="iso-floor">
+                  <div class="iso-lane iso-lane-a">
+                    <span class="iso-floor-label" style="color:#E8453C;">TEAM A LANE</span>
+                  </div>
+                  <div class="iso-lane iso-lane-b">
+                    <span class="iso-floor-label" style="color:#0E9F6E;">TEAM B LANE</span>
+                  </div>
+
+                  <!-- Team A Start & Target 3D Chairs -->
+                  <div class="iso-chair" style="left:148px; top:66px;">
+                    <div class="chair-shadow"></div>
+                    <div class="chair-back"></div>
+                    <div class="chair-seat"></div>
+                    <div class="chair-tag" id="pc3-start-tag">START</div>
+                  </div>
+
+                  <div class="iso-chair" style="left:386px; top:66px;">
+                    <div class="chair-shadow"></div>
+                    <div class="chair-back" style="border-color:#E8453C; background:#FEECEB;"></div>
+                    <div class="chair-seat" style="border-color:#E8453C;"></div>
+                    <div class="chair-tag" id="pc3-target-tag" style="color:#E8453C;">TARGET</div>
+                  </div>
+
+                  <!-- Team B Start & Target 3D Chairs -->
+                  <div class="iso-chair" style="left:148px; top:226px;">
+                    <div class="chair-shadow"></div>
+                    <div class="chair-back"></div>
+                    <div class="chair-seat"></div>
+                    <div class="chair-tag">START</div>
+                  </div>
+
+                  <div class="iso-chair" style="left:386px; top:226px;">
+                    <div class="chair-shadow"></div>
+                    <div class="chair-back" style="border-color:#0E9F6E; background:#E6F7F1;"></div>
+                    <div class="chair-seat" style="border-color:#0E9F6E;"></div>
+                    <div class="chair-tag" style="color:#0E9F6E;">TARGET</div>
+                  </div>
+
+                  <!-- Team A Animated 3D Player -->
+                  <div class="iso-player" id="pc3-player-a" style="left:108px; top:90px;">
+                    <div class="p-shadow"></div>
+                    <div class="p-locked-arm"></div>
+                    <div class="p-body" style="background:#E8453C;">P1</div>
+                    <div class="p-head" style="background:#E8453C;"></div>
+                  </div>
+
+                  <!-- Team A Queue 3D Player P2 -->
+                  <div class="iso-player" style="left:58px; top:90px;">
+                    <div class="p-shadow"></div>
+                    <div class="p-body" style="background:#FDA4AF; color:#881337;">P2</div>
+                    <div class="p-head" style="background:#FDA4AF;"></div>
+                  </div>
+
+                  <!-- Team B 3D Player -->
+                  <div class="iso-player" style="left:255px; top:250px;">
+                    <div class="p-shadow"></div>
+                    <div class="p-locked-arm"></div>
+                    <div class="p-body" style="background:#0E9F6E;">P1</div>
+                    <div class="p-head" style="background:#0E9F6E;"></div>
+                  </div>
+
+                  <!-- 3D Referee -->
+                  <div class="iso-player" style="left:490px; top:90px;">
+                    <div class="p-shadow"></div>
+                    <div class="p-body" style="background:#1B3B82;">REF</div>
+                    <div class="p-head" style="background:#1B3B82;"></div>
+                  </div>
+
+                  <!-- 3D Morphing Paper Object -->
+                  <div class="iso-paper" id="pc3-paper-a">
+                    <div class="iso-paper-ball" id="pc3-ball-a"></div>
+                    <div class="iso-paper-sheet" id="pc3-sheet-a"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-list" id="pc-steps">
+            <div class="step-pill is-now" data-step="0">
+              <strong id="step0-title">1. Grab 1 Crumpled Ball</strong>
+              <span id="step0-desc">Free hand locked behind your back. Pick up 1 pre-crumpled ball only.</span>
+            </div>
+            <div class="step-pill" data-step="1">
+              <strong id="step1-title">2. Mid-Air One-Handed Unfold</strong>
+              <span id="step1-desc">Open all 4 corners into a flat sheet in mid-air. No chest, leg, or chair pressing.</span>
+            </div>
+            <div class="step-pill" data-step="2">
+              <strong id="step2-title">3. Lay Flat on Target Chair</strong>
+              <span id="step2-desc">Place the unfolded sheet on the Target Chair. Referee Fahim/Shafiq checks it.</span>
+            </div>
+            <div class="step-pill" data-step="3">
+              <strong>4. Rotate to Back of Queue</strong>
+              Jog to the back of the line; Player 2 goes as soon as the paper lands.
+            </div>
+            <div class="card" style="padding:10px 13px; background: var(--coral-soft); border-color: var(--coral);">
+              <strong style="color:var(--coral); font-size:0.86rem;">Instant Foul Check</strong>
+              <p style="font-size:0.82rem; color:var(--ink); margin-top:2px;">2nd hand touches paper, body/chair pressing, or torn sheet = item voided (0 pts)!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: DUAL-MODE RULES + LIVE TIMER -->
+    <section class="slide" id="slide-4" data-title="Paper Crumble Live">
+      <div class="slide-inner">
+        <h2>Paper Crumble / Uncrumble — Dual-Mode Rules &amp; Live Timer</h2>
+        <div class="grid-2">
+          <div class="card">
+            <span class="badge badge-coral">Dual-Mode Competition Format (3:35 PM – 3:50 PM)</span>
+            <ul class="clean">
+              <li><strong>Mode A — Unfold-to-Sheet (TikTok Mode):</strong> Start with crumpled paper balls → unfold completely flat using ONE hand only → place flat on Target Chair.</li>
+              <li><strong>Mode B — Crumple-to-Ball (Classic Mode):</strong> Start with flat A4 sheets → crumple into a tight ball using ONE hand only → drop on Target Chair.</li>
+              <li><strong>Grand Final Tie-Breaker (1v1):</strong> Crumple 1 flat sheet → immediately unfold it flat one-handed! First captain to finish 2 cycles wins.</li>
+              <li><strong>Strict No-Assist Rule:</strong> Non-dominant hand stays behind your back; no pressing against chest, thigh, or chair; torn sheets in Mode A score 0.</li>
+            </ul>
+          </div>
+
+          <div class="card card-cobalt">
+            <span class="badge badge-cobalt">Projector Round Controller</span>
+            <div class="timer-box">
+              <div class="timer-ring-wrap">
+                <svg viewBox="0 0 120 120" width="132" height="132">
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="#E2E8F0" stroke-width="10"/>
+                  <circle id="timer-arc" cx="60" cy="60" r="52" fill="none" stroke="#1B3B82" stroke-width="10"
+                          stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"
+                          transform="rotate(-90 60 60)"/>
+                </svg>
+                <div class="timer-readout">
+                  <span id="timer-sec">60</span>
+                  <small>SECONDS</small>
+                </div>
+              </div>
+              <div>
+                <div class="btn-row" style="margin-top:0;">
+                  <button onclick="setRoundTimer(60)">60s</button>
+                  <button onclick="setRoundTimer(90)">90s</button>
+                </div>
+                <div class="btn-row" style="margin-top:8px;">
+                  <button class="btn-primary" id="timer-start">Start</button>
+                  <button id="timer-pause">Pause</button>
+                  <button id="timer-reset">Reset</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="score-pair">
+              <div class="score-card" style="border-color: var(--coral);">
+                <strong style="color:var(--coral);">Team A Valid Sheets/Balls</strong>
+                <div class="score-num" id="score-a" style="color:var(--coral);">0</div>
+                <div class="btn-row" style="justify-content:center; margin-top:4px;">
+                  <button onclick="bumpScore('a', -1)">-1</button>
+                  <button class="btn-coral" onclick="bumpScore('a', 1)">+1</button>
+                </div>
+              </div>
+              <div class="score-card" style="border-color: var(--emerald);">
+                <strong style="color:var(--emerald);">Team B Valid Sheets/Balls</strong>
+                <div class="score-num" id="score-b" style="color:var(--emerald);">0</div>
+                <div class="btn-row" style="justify-content:center; margin-top:4px;">
+                  <button onclick="bumpScore('b', -1)">-1</button>
+                  <button class="btn-emerald" onclick="bumpScore('b', 1)">+1</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: HUMAN BINGO — 2D HALL MAP + 3D BANQUET HALL L29 -->
+    <section class="slide" id="slide-5" data-title="Human Bingo 2D/3D">
+      <div class="slide-inner">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h2>CSSC Human Bingo — 2D &amp; 3D Banquet Hall (Level 29)</h2>
+            <p>100 participants mingle across the hall, collect real signatures, and verify 5 in a row with Ema &amp; Idris.</p>
+          </div>
+          <div class="btn-row" style="margin-top:0;">
+            <div class="seg-group" role="group" aria-label="Bingo view dimension">
+              <button class="seg-btn is-on" id="hb-view-2d" onclick="setHbView('2d')">2D Hall Map</button>
+              <button class="seg-btn" id="hb-view-3d" onclick="setHbView('3d')">3D Banquet Hall L29</button>
+            </div>
+            <button class="btn-emerald" id="hb-play">Replay Mingle</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="grid-template-columns: 1.48fr 1fr; margin-top: 12px;">
+          <div class="stage-box" style="min-height: 390px;">
+            <!-- 2D HALL SVG -->
+            <div id="hb-2d-stage">
+              <svg viewBox="0 0 680 356" xmlns="http://www.w3.org/2000/svg" aria-label="Human Bingo 2D Banquet Hall">
+                <rect x="6" y="6" width="668" height="344" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+                <rect x="220" y="16" width="240" height="36" rx="8" fill="#1B3B82"/>
+                <text x="340" y="39" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFFFFF">MC STAGE · EMA &amp; IDRIS (L29)</text>
+
+                <rect x="520" y="276" width="136" height="54" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+                <text x="588" y="300" text-anchor="middle" font-size="11" font-weight="800" fill="#92400E">Mi Goreng &amp; Sirap Ice</text>
+                <text x="588" y="316" text-anchor="middle" font-size="10" font-weight="700" fill="#92400E">(4:10 PM Break)</text>
+
+                <circle cx="110" cy="118" r="20" fill="#E2E8F0" stroke="#475569" stroke-width="2"/>
+                <text x="110" y="122" text-anchor="middle" font-size="11" font-weight="800" fill="#1E293B">Syaza</text>
+
+                <circle cx="530" cy="128" r="20" fill="#E2E8F0" stroke="#475569" stroke-width="2"/>
+                <text x="530" y="132" text-anchor="middle" font-size="11" font-weight="800" fill="#1E293B">Husnina</text>
+
+                <circle cx="340" cy="235" r="20" fill="#E2E8F0" stroke="#475569" stroke-width="2"/>
+                <text x="340" y="239" text-anchor="middle" font-size="11" font-weight="800" fill="#1E293B">Fareez</text>
+
+                <g id="hb-player" transform="translate(130, 265)">
+                  <circle cx="0" cy="0" r="21" fill="#0E9F6E" stroke="#FFFFFF" stroke-width="3"/>
+                  <text x="0" y="5" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">YOU</text>
+                </g>
+
+                <g id="hb-bubble" transform="translate(215, 172)" opacity="0">
+                  <rect x="-92" y="-26" width="184" height="44" rx="10" fill="#FFFFFF" stroke="#1B3B82" stroke-width="2"/>
+                  <text x="0" y="-7" text-anchor="middle" font-size="11" font-weight="700" fill="#1B3B82">"Competed in a CTF?"</text>
+                  <text x="0" y="9" text-anchor="middle" font-size="11" font-weight="800" fill="#0E9F6E">"Yes! Signed!"</text>
+                </g>
+
+                <g id="hb-bingo-pop" transform="translate(340, 108)" opacity="0">
+                  <rect x="-92" y="-28" width="184" height="52" rx="14" fill="#F59E0B" stroke="#FFFFFF" stroke-width="3"/>
+                  <text x="0" y="6" text-anchor="middle" font-size="22" font-weight="900" fill="#FFFFFF">BINGO!</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- 3D BANQUET HALL STAGE -->
+            <div id="hb-3d-stage" class="iso-viewport hidden-view">
+              <div class="iso-hud">
+                <span class="iso-hud-pill">3D Level 29 Banquet Hall · Drag to orbit</span>
+                <span class="iso-hud-pill">
+                  <button onclick="rotateIso('hb', -22)">↺</button>
+                  <button onclick="rotateIso('hb', 22)">↻</button>
+                  <button onclick="resetIso('hb')">Reset 3D</button>
+                </span>
+              </div>
+              <div class="iso-world" id="hb-iso-world">
+                <div class="iso-floor" style="background: #F1F5F9;">
+                  <div class="iso-stage-podium">MC STAGE · EMA &amp; IDRIS</div>
+
+                  <!-- Refreshment Corner -->
+                  <div style="position:absolute; right:20px; bottom:20px; width:130px; height:52px; background:#FEF3C7; border:2px solid #F59E0B; border-radius:8px; transform:translateZ(10px); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:800; color:#92400E; text-align:center;">
+                    Mi Goreng &amp; Sirap Ice
+                  </div>
+
+                  <!-- Peers -->
+                  <div class="iso-player" style="left:110px; top:128px;">
+                    <div class="p-shadow"></div>
+                    <div class="p-body" style="background:#475569;">Syaza</div>
+                    <div class="p-head" style="background:#475569;"></div>
+                  </div>
+
+                  <div class="iso-player" style="left:445px; top:135px;">
+                    <div class="p-shadow"></div>
+                    <div class="p-body" style="background:#475569;">Husnina</div>
+                    <div class="p-head" style="background:#475569;"></div>
+                  </div>
+
+                  <div class="iso-player" style="left:280px; top:225px;">
+                    <div class="p-shadow"></div>
+                    <div class="p-body" style="background:#1B3B82;">Fareez</div>
+                    <div class="p-head" style="background:#1B3B82;"></div>
+                  </div>
+
+                  <!-- Animated Player -->
+                  <div class="iso-player" id="hb3-player" style="left:135px; top:265px;">
+                    <div class="p-shadow"></div>
+                    <div class="p-body" style="background:#0E9F6E;">YOU</div>
+                    <div class="p-head" style="background:#0E9F6E;"></div>
+                    <div class="iso-callout" id="hb3-bubble" style="left:-50px; top:-22px; background:#FFFFFF; border:2px solid #1B3B82; color:#1B3B82; opacity:0;">
+                      "Uses Linux?" → Signed!
+                    </div>
+                  </div>
+
+                  <div class="iso-callout" id="hb3-bingo" style="left:225px; top:112px; background:#F59E0B; color:#FFFFFF; border:2px solid #FFFFFF; font-size:18px; opacity:0;">
+                    BINGO!
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="badge badge-emerald">Winning Patterns</span>
+            <p style="font-size:0.9rem;">Click a pattern to preview valid 5-square winning lines:</p>
+            <div class="btn-row" style="margin-top:8px;">
+              <button onclick="showPattern('row')">Horizontal</button>
+              <button onclick="showPattern('col')">Vertical</button>
+              <button onclick="showPattern('diag')">Diagonal</button>
+              <button onclick="showPattern('x')">X-Pattern</button>
+              <button onclick="showPattern('full')">Full Card</button>
+            </div>
+            <div class="mini-grid" id="pattern-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: HUMAN BINGO RULES -->
+    <section class="slide" id="slide-6" data-title="Human Bingo Rules">
+      <div class="slide-inner">
+        <h2>CSSC Human Bingo — Fair Play &amp; Verification</h2>
+        <p>Four clear rules keep the 100-player mingle fast, social, and verified on stage.</p>
+
+        <div class="grid-2" style="margin-top:18px;">
+          <div class="card card-coral">
+            <span class="badge badge-coral">Rule 1 · No Self-Signing</span>
+            <h3>Never Sign Your Own Card</h3>
+            <p>Every square must carry another CSSC attendee's name and initials. Self-signed squares are void.</p>
+          </div>
+          <div class="card card-cobalt">
+            <span class="badge badge-cobalt">Rule 2 · 1 Square Per Person</span>
+            <h3>Meet Someone New Each Time</h3>
+            <p>Each attendee can sign at most <strong>1 square</strong> on your card—connect across batches and committees!</p>
+          </div>
+          <div class="card">
+            <span class="badge badge-gold">Rule 3 · Center Star (#13)</span>
+            <h3>High Committee Signature</h3>
+            <p>The center star square requires a signature from a <strong>2026 or 2027 CSSC High Committee</strong> member.</p>
+          </div>
+          <div class="card card-emerald">
+            <span class="badge badge-emerald">Rule 4 · Live MC Spot-Check</span>
+            <h3>5-Person Confirmation</h3>
+            <p>Shout <strong>"BINGO!"</strong> and bring your card to Ema &amp; Idris. All 5 named peers must raise their hands to confirm.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: PLAYABLE 5x5 CSSC HUMAN BINGO CARD -->
+    <section class="slide" id="slide-7" data-title="Playable CSSC Card">
+      <div class="slide-inner">
+        <div class="bingo-header-row">
+          <div>
+            <h2>CSSC RE:CONNECT 2026 — Interactive 5×5 Bingo Card</h2>
+            <p class="no-print" style="font-size:0.9rem;">Click any square to stamp it live on screen, or click Print Card for physical copies.</p>
+          </div>
+          <div class="btn-row no-print" style="margin-top:0;">
+            <button onclick="resetBingo()">Reset Board</button>
+            <button class="btn-primary" onclick="window.print()">Print Card</button>
+          </div>
+        </div>
+
+        <div class="bingo-board" id="bingo-board">
+          <div class="bingo-col-head">C</div>
+          <div class="bingo-col-head">S</div>
+          <div class="bingo-col-head">S</div>
+          <div class="bingo-col-head">C</div>
+          <div class="bingo-col-head">!</div>
+        </div>
+
+        <div class="bingo-banner" id="bingo-banner">BINGO! 5 in a row verified — bring your card to Ema &amp; Idris on stage!</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: RUN OF SHOW -->
+    <section class="slide" id="slide-8" data-title="Run-of-Show">
+      <div class="slide-inner">
+        <h2>CSSC RE:CONNECT 2026 — Official Activity Schedule</h2>
+        <p>Banquet Hall, Level 29, UniKL MIIT · Saturday, 26 December 2026</p>
+
+        <div class="grid-4" style="margin-top: 18px;">
+          <div class="card card-coral">
+            <span class="badge badge-coral">3:35 PM – 3:50 PM</span>
+            <h3>Mini-Game 1</h3>
+            <p>Paper Crumble / Uncrumble Relay (Heat 1 Mode A Unfold, Heat 2 Mode B Crumple, 1v1 Combo Final).</p>
+          </div>
+          <div class="card card-emerald">
+            <span class="badge badge-emerald">3:50 PM – 4:10 PM</span>
+            <h3>Mini-Game 2</h3>
+            <p>CSSC RE:CONNECT Human Bingo across all 100 attendees with live 5-person MC verification.</p>
+          </div>
+          <div class="card">
+            <span class="badge badge-gold">4:10 PM – 4:30 PM</span>
+            <h3>Break &amp; Feedback</h3>
+            <p>Mi Goreng &amp; Sirap Ice refreshment break + networking &amp; anonymous member feedback.</p>
+          </div>
+          <div class="card card-cobalt">
+            <span class="badge badge-cobalt">4:30 PM – 5:00 PM</span>
+            <h3>Prizes &amp; Lucky Draw</h3>
+            <p>6 Mini Game Winner Gifts (4:30 PM), 5 Lucky Draw gifts (4:40 PM), Closing &amp; Photo (4:50 PM).</p>
+          </div>
+        </div>
+
+        <div class="btn-row" style="margin-top: 22px;">
+          <button class="btn-coral" onclick="goToSlide(3)">Launch Live Timer &amp; Score</button>
+          <button class="btn-emerald" onclick="goToSlide(6)">Open Interactive 5×5 CSSC Card</button>
+          <button onclick="goToSlide(0)">Back to Start</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="nav-bar" aria-label="Slide navigation">
+    <div style="display:flex; gap:8px;">
+      <button id="btn-prev" onclick="prevSlide()">← Prev</button>
+      <button class="btn-primary" id="btn-next" onclick="nextSlide()">Next →</button>
+    </div>
+    <div class="nav-dots" id="nav-dots"></div>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <span class="nav-meta" id="slide-counter">1 / 8</span>
+      <button onclick="toggleFullscreen()">Fullscreen (F)</button>
+    </div>
+  </nav>
+
+  <script>
+    const BINGO_PROMPTS = [
+      "Joined a CSSC event in 2026",
+      "Has competed in a CTF or hackathon",
+      "Uses Linux as a daily driver or VM (Kali / Ubuntu)",
+      "First time attending a CSSC AGM",
+      "Outgoing 2026 or incoming 2027 CSSC committee member",
+      'Knows what "CIA" stands for in cybersecurity',
+      "Has visited Level 29 Banquet Hall before today",
+      "Pulled an all-nighter for a lab or assignment this semester",
+      "Wants to join a CSSC 2027 CTF or workshop",
+      "Can name 2+ CSSC 2026 activities from RE:CAP",
+      "Has broken their own code or VM right before a deadline",
+      "Prefers Red Team (Offense) over Blue Team (Defense)",
+      "★ CSSC High Committee signature (2026 or 2027)",
+      "Prefers Blue Team (Defense / SOC) over Red Team",
+      "Is a Semester 1 or 2 UniKL MIIT student",
+      "Is a senior (Semester 4+) at UniKL MIIT",
+      "Knows how to use Wireshark, Nmap, or Burp Suite",
+      "Looking forward to the Mi Goreng & Sirap Ice break",
+      "Has a cybersecurity cert goal (Sec+, eJPT, OSCP, etc.)",
+      "Followed CSSC's official social media page",
+      "Plays PC, console, or mobile esports games",
+      "Stays at UniKL hostel or commutes via LRT/MRT to MIIT",
+      "Has an idea or feedback to share for CSSC 2027",
+      "Brought a laptop or wearing dark/techwear today",
+      "Met someone from a different batch or programme today"
+    ];
+
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const dotsWrap = document.getElementById("nav-dots");
+    const counterEl = document.getElementById("slide-counter");
+    let current = 0;
+    let reduceMotion = false;
+    let activeSlideTl = null;
+    let pcTl = null;
+    let pc3Tl = null;
+    let hbTl = null;
+    let hb3Tl = null;
+    let pcView = "2d";
+    let pcMode = "unfold";
+    let hbView = "2d";
+
+    const isoAngles = {
+      pc: { rx: 56, rz: -32 },
+      hb: { rx: 56, rz: -28 }
+    };
+
+    // Build nav dots
+    slides.forEach((_, idx) => {
+      const b = document.createElement("button");
+      b.className = "dot" + (idx === 0 ? " is-current" : "");
+      b.setAttribute("aria-label", `Go to slide ${idx + 1}`);
+      b.onclick = () => goToSlide(idx);
+      dotsWrap.appendChild(b);
+    });
+
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: reduce)", () => {
+      reduceMotion = true;
+      return () => { reduceMotion = false; };
+    });
+
+    function updateNavUI() {
+      counterEl.textContent = `${current + 1} / ${slides.length}`;
+      Array.from(dotsWrap.children).forEach((d, i) => d.classList.toggle("is-current", i === current));
+      history.replaceState(null, "", location.search + `#slide-${current + 1}`);
+    }
+
+    function goToSlide(nextIdx) {
+      if (nextIdx < 0 || nextIdx >= slides.length || nextIdx === current) return;
+      const dir = nextIdx > current ? 1 : -1;
+      const outgoing = slides[current];
+      const incoming = slides[nextIdx];
+      current = nextIdx;
+      updateNavUI();
+
+      if (activeSlideTl) activeSlideTl.kill();
+      gsap.killTweensOf([outgoing, incoming]);
+
+      if (reduceMotion) {
+        outgoing.classList.remove("is-active");
+        gsap.set(outgoing, { autoAlpha: 0, xPercent: 0 });
+        incoming.classList.add("is-active");
+        gsap.set(incoming, { autoAlpha: 1, xPercent: 0 });
+        onSlideEnter(nextIdx);
+        return;
+      }
+
+      incoming.classList.add("is-active");
+      gsap.set(incoming, { xPercent: dir * 24, autoAlpha: 0 });
+
+      activeSlideTl = gsap.timeline({
+        onComplete: () => {
+          outgoing.classList.remove("is-active");
+          gsap.set(outgoing, { xPercent: 0, autoAlpha: 0 });
+          onSlideEnter(nextIdx);
+        }
+      });
+      activeSlideTl
+        .to(outgoing, { xPercent: -dir * 24, autoAlpha: 0, duration: 0.28, ease: "power4.in" }, 0)
+        .to(incoming, { xPercent: 0, autoAlpha: 1, duration: 0.42, ease: "power4.out" }, 0.08);
+    }
+
+    function nextSlide() { goToSlide(Math.min(slides.length - 1, current + 1)); }
+    function prevSlide() { goToSlide(Math.max(0, current - 1)); }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " ") {
+        if (document.activeElement?.tagName !== "BUTTON") { e.preventDefault(); nextSlide(); }
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault(); prevSlide();
+      } else if (e.key.toLowerCase() === "f") {
+        toggleFullscreen();
+      }
+    });
+
+    function onSlideEnter(idx, isInitial = false) {
+      if (idx === 0 && !reduceMotion && !isInitial) {
+        gsap.fromTo("#slide-1 .hero-item",
+          { y: 10, autoAlpha: 0 },
+          { y: 0, autoAlpha: 1, duration: 0.28, stagger: 0.05, ease: "power4.out", clearProps: "transform" }
+        );
+      }
+      if (idx === 2) playPaperCrumble(true);
+      if (idx === 4) playHumanBingo(true);
+    }
+
+    // --- 3D ORBIT CONTROLS ---
+    function applyIsoTransform(key) {
+      const world = document.getElementById(`${key}-iso-world`);
+      if (!world) return;
+      const a = isoAngles[key];
+      world.style.transform = `rotateX(${a.rx}deg) rotateZ(${a.rz}deg)`;
+    }
+
+    function rotateIso(key, deltaZ) {
+      isoAngles[key].rz += deltaZ;
+      applyIsoTransform(key);
+    }
+
+    function resetIso(key) {
+      isoAngles[key] = { rx: 56, rz: key === "pc" ? -32 : -28 };
+      applyIsoTransform(key);
+    }
+
+    function attachDragOrbit(viewportId, key) {
+      const vp = document.getElementById(viewportId);
+      if (!vp) return;
+      let dragging = false, lx = 0, ly = 0;
+      vp.addEventListener("pointerdown", (e) => {
+        if (e.target.tagName === "BUTTON") return;
+        dragging = true; lx = e.clientX; ly = e.clientY;
+        vp.setPointerCapture(e.pointerId);
+      });
+      vp.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lx;
+        const dy = e.clientY - ly;
+        lx = e.clientX; ly = e.clientY;
+        isoAngles[key].rz += dx * 0.45;
+        isoAngles[key].rx = Math.max(35, Math.min(75, isoAngles[key].rx - dy * 0.35));
+        applyIsoTransform(key);
+      });
+      vp.addEventListener("pointerup", () => { dragging = false; });
+      vp.addEventListener("pointercancel", () => { dragging = false; });
+    }
+    attachDragOrbit("pc-3d-stage", "pc");
+    attachDragOrbit("hb-3d-stage", "hb");
+
+    // --- SLIDE 3: PAPER CRUMBLE / UNCRUMBLE (2D + 3D DUAL-MODE) ---
+    function setStepHighlight(stepIdx) {
+      document.querySelectorAll("#pc-steps .step-pill").forEach((el, i) => el.classList.toggle("is-now", i === stepIdx));
+    }
+
+    function syncModeText() {
+      const isUnfold = pcMode === "unfold";
+      document.getElementById("pc-subtitle").textContent = isUnfold
+        ? "Mode A (TikTok Unfold): Grab 1 crumpled ball → unfold flat with ONE hand → place on Target Chair."
+        : "Mode B (Classic Crumple): Grab 1 flat A4 sheet → crumple into a tight ball with ONE hand → drop on Target Chair.";
+
+      document.getElementById("step0-title").textContent = isUnfold ? "1. Grab 1 Crumpled Ball" : "1. Grab 1 Flat Sheet";
+      document.getElementById("step0-desc").textContent = isUnfold
+        ? "Free hand locked behind your back. Pick up 1 pre-crumpled ball only."
+        : "Free hand locked behind your back. Pick up 1 flat A4 sheet only.";
+      document.getElementById("step1-title").textContent = isUnfold ? "2. Mid-Air One-Handed Unfold" : "2. Mid-Air One-Handed Crumple";
+      document.getElementById("step1-desc").textContent = isUnfold
+        ? "Open all 4 corners into a flat sheet in mid-air. No chest, leg, or chair pressing."
+        : "Squash into a compact ball in mid-air. No chest, thigh, or chair pressing.";
+      document.getElementById("step2-title").textContent = isUnfold ? "3. Lay Flat on Target Chair" : "3. Drop Ball on Target Chair";
+      document.getElementById("step2-desc").textContent = isUnfold
+        ? "Place the unfolded sheet on the Target Chair. Referee Fahim/Shafiq checks it."
+        : "Drop the crumpled ball on the Target Chair. Referee Fahim/Shafiq checks it.";
+
+      document.getElementById("pc-start-label-a").textContent = isUnfold ? "Start Chair (Balls)" : "Start Chair (A4)";
+      document.getElementById("pc-target-label-a").textContent = isUnfold ? "Target Chair (Flat)" : "Target Chair (Balls)";
+      document.getElementById("pc3-start-tag").textContent = isUnfold ? "START (BALLS)" : "START (A4)";
+      document.getElementById("pc3-target-tag").textContent = isUnfold ? "TARGET (FLAT)" : "TARGET (BALLS)";
+
+      gsap.set("#pc-supply-balls-a", { autoAlpha: isUnfold ? 1 : 0 });
+      gsap.set("#pc-supply-sheets-a", { autoAlpha: isUnfold ? 0 : 1 });
+      gsap.set("#pc-target-sheets-a", { autoAlpha: isUnfold ? 1 : 0 });
+      gsap.set("#pc-target-balls-a", { autoAlpha: isUnfold ? 0 : 1 });
+    }
+
+    function setPcView(v) {
+      pcView = v;
+      document.getElementById("pc-view-2d").classList.toggle("is-on", v === "2d");
+      document.getElementById("pc-view-3d").classList.toggle("is-on", v === "3d");
+      document.getElementById("pc-2d-stage").classList.toggle("hidden-view", v !== "2d");
+      document.getElementById("pc-3d-stage").classList.toggle("hidden-view", v !== "3d");
+      playPaperCrumble(true);
+    }
+
+    function setPcMode(m) {
+      pcMode = m;
+      document.getElementById("pc-mode-unfold").classList.toggle("is-on-coral", m === "unfold");
+      document.getElementById("pc-mode-crumple").classList.toggle("is-on-coral", m === "crumple");
+      syncModeText();
+      playPaperCrumble(true);
+    }
+
+    function buildPaperCrumble2DTl() {
+      if (pcTl) pcTl.kill();
+      const isUnfold = pcMode === "unfold";
+      gsap.set("#pc-player-a", { x: 185, y: 116 });
+      gsap.set("#pc-paper-a", { x: 274, y: 112, scale: 1, rotation: 0, autoAlpha: 1 });
+      gsap.set("#pc-sheet-a", { autoAlpha: isUnfold ? 0 : 1, scale: isUnfold ? 0.35 : 1 });
+      gsap.set("#pc-ball-a", { autoAlpha: isUnfold ? 1 : 0, scale: isUnfold ? 1 : 0.5 });
+      gsap.set("#pc-crease-a", { autoAlpha: isUnfold ? 1 : 0 });
+      gsap.set("#pc-landed-sheet-a", { autoAlpha: 0 });
+      gsap.set("#pc-landed-ball-a", { autoAlpha: 0 });
+      setStepHighlight(0);
+
+      pcTl = gsap.timeline({ paused: true });
+      pcTl
+        .addLabel("step0", 0)
+        .call(() => setStepHighlight(0))
+        .to("#pc-player-a", { x: 235, duration: 0.45, ease: "power3.out" })
+        .to("#pc-paper-a", { y: 92, duration: 0.3, ease: "power2.out" })
+
+        .addLabel("step1", "+=0.15")
+        .call(() => setStepHighlight(1))
+        .to("#pc-player-a", { x: 405, duration: 0.7, ease: "power2.inOut" }, "step1")
+        .to("#pc-paper-a", { x: 446, y: 116, duration: 0.7, ease: "power2.inOut" }, "step1");
+
+      if (isUnfold) {
+        pcTl
+          .to("#pc-ball-a", { scale: 0.5, autoAlpha: 0, duration: 0.35, ease: "power3.in" }, "step1+=0.2")
+          .to("#pc-crease-a", { autoAlpha: 0, duration: 0.25 }, "step1+=0.25")
+          .to("#pc-sheet-a", { autoAlpha: 1, scale: 1, duration: 0.4, ease: "back.out(1.4)" }, "step1+=0.32");
+      } else {
+        pcTl
+          .to("#pc-sheet-a", { scale: 0.35, rotation: 140, autoAlpha: 0, duration: 0.45, ease: "power3.in" }, "step1+=0.2")
+          .to("#pc-ball-a", { autoAlpha: 1, scale: 1.05, duration: 0.35, ease: "back.out(1.5)" }, "step1+=0.35")
+          .to("#pc-crease-a", { autoAlpha: 1, duration: 0.2 }, "step1+=0.4");
+      }
+
+      pcTl
+        .addLabel("step2", "+=0.2")
+        .call(() => setStepHighlight(2))
+        .to("#pc-player-a", { x: 530, duration: 0.55, ease: "power3.out" }, "step2")
+        .to("#pc-paper-a", { x: 594, y: 112, duration: 0.55, ease: "power3.out" }, "step2")
+        .to("#pc-paper-a", { autoAlpha: 0, duration: 0.15 }, "step2+=0.5")
+        .to(isUnfold ? "#pc-landed-sheet-a" : "#pc-landed-ball-a", { autoAlpha: 1, scale: 1, duration: 0.3, ease: "back.out(1.6)" }, "step2+=0.5")
+
+        .addLabel("step3", "+=0.25")
+        .call(() => setStepHighlight(3))
+        .to("#pc-player-a", { x: 40, duration: 0.65, ease: "power3.inOut" }, "step3");
+
+      return pcTl;
+    }
+
+    function buildPaperCrumble3DTl() {
+      if (pc3Tl) pc3Tl.kill();
+      const isUnfold = pcMode === "unfold";
+      gsap.set("#pc3-player-a", { left: 108, top: 90 });
+      gsap.set("#pc3-paper-a", { x: 172, y: 90, z: 34, autoAlpha: 1 });
+      gsap.set("#pc3-ball-a", { autoAlpha: isUnfold ? 1 : 0, scale: isUnfold ? 1 : 0.4 });
+      gsap.set("#pc3-sheet-a", { autoAlpha: isUnfold ? 0 : 1, scale: isUnfold ? 0.4 : 1 });
+      setStepHighlight(0);
+
+      pc3Tl = gsap.timeline({ paused: true });
+      pc3Tl
+        .addLabel("step0", 0)
+        .call(() => setStepHighlight(0))
+        .to("#pc3-player-a", { left: 140, duration: 0.45, ease: "power3.out" })
+        .to("#pc3-paper-a", { z: 48, duration: 0.3, ease: "power2.out" })
+
+        .addLabel("step1", "+=0.15")
+        .call(() => setStepHighlight(1))
+        .to("#pc3-player-a", { left: 265, duration: 0.7, ease: "power2.inOut" }, "step1")
+        .to("#pc3-paper-a", { x: 286, z: 54, duration: 0.7, ease: "power2.inOut" }, "step1");
+
+      if (isUnfold) {
+        pc3Tl
+          .to("#pc3-ball-a", { scale: 0.4, autoAlpha: 0, duration: 0.35, ease: "power3.in" }, "step1+=0.2")
+          .to("#pc3-sheet-a", { autoAlpha: 1, scale: 1, duration: 0.4, ease: "back.out(1.4)" }, "step1+=0.3");
+      } else {
+        pc3Tl
+          .to("#pc3-sheet-a", { scale: 0.35, autoAlpha: 0, duration: 0.4, ease: "power3.in" }, "step1+=0.2")
+          .to("#pc3-ball-a", { autoAlpha: 1, scale: 1, duration: 0.35, ease: "back.out(1.5)" }, "step1+=0.32");
+      }
+
+      pc3Tl
+        .addLabel("step2", "+=0.2")
+        .call(() => setStepHighlight(2))
+        .to("#pc3-player-a", { left: 365, duration: 0.55, ease: "power3.out" }, "step2")
+        .to("#pc3-paper-a", { x: 408, z: 32, duration: 0.55, ease: "power3.out" }, "step2")
+
+        .addLabel("step3", "+=0.25")
+        .call(() => setStepHighlight(3))
+        .to("#pc3-player-a", { left: 36, duration: 0.65, ease: "power3.inOut" }, "step3");
+
+      return pc3Tl;
+    }
+
+    function playPaperCrumble(restart = false) {
+      const tl = pcView === "3d" ? buildPaperCrumble3DTl() : buildPaperCrumble2DTl();
+      if (restart) tl.restart();
+      else tl.play();
+    }
+
+    document.getElementById("pc-play").onclick = () => {
+      const tl = pcView === "3d" ? (pc3Tl || buildPaperCrumble3DTl()) : (pcTl || buildPaperCrumble2DTl());
+      tl.play();
+    };
+    document.getElementById("pc-pause").onclick = () => {
+      const tl = pcView === "3d" ? pc3Tl : pcTl;
+      if (tl) tl.pause();
+    };
+    document.getElementById("pc-reset").onclick = () => {
+      if (pcView === "3d") buildPaperCrumble3DTl();
+      else buildPaperCrumble2DTl();
+    };
+    document.getElementById("pc-step").onclick = () => {
+      const tl = pcView === "3d" ? (pc3Tl || buildPaperCrumble3DTl()) : (pcTl || buildPaperCrumble2DTl());
+      const labels = ["step0", "step1", "step2", "step3"];
+      const t = tl.time();
+      const next = labels.find((lb) => tl.labels[lb] > t + 0.05) || "step0";
+      tl.tweenFromTo(next, labels[labels.indexOf(next) + 1] || tl.duration());
+    };
+
+    // --- SLIDE 4: LIVE ROUND TIMER + SCOREBOARD ---
+    let timerTotal = 60, timerLeft = 60, timerInt = null;
+    const arc = document.getElementById("timer-arc");
+    const timerSecEl = document.getElementById("timer-sec");
+    const CIRC = 326.7;
+
+    function renderTimer() {
+      timerSecEl.textContent = String(timerLeft);
+      const offset = CIRC * (1 - timerLeft / timerTotal);
+      gsap.to(arc, { strokeDashoffset: offset, duration: 0.25, ease: "power2.out" });
+      arc.setAttribute("stroke", timerLeft <= 10 ? "#E8453C" : "#1B3B82");
+    }
+    function setRoundTimer(sec) {
+      clearInterval(timerInt); timerInt = null;
+      timerTotal = sec; timerLeft = sec; renderTimer();
+    }
+    document.getElementById("timer-start").onclick = () => {
+      if (timerInt || timerLeft <= 0) return;
+      timerInt = setInterval(() => {
+        timerLeft = Math.max(0, timerLeft - 1); renderTimer();
+        if (timerLeft === 0) { clearInterval(timerInt); timerInt = null; }
+      }, 1000);
+    };
+    document.getElementById("timer-pause").onclick = () => { clearInterval(timerInt); timerInt = null; };
+    document.getElementById("timer-reset").onclick = () => setRoundTimer(timerTotal);
+
+    const scores = { a: 0, b: 0 };
+    function bumpScore(team, delta) {
+      scores[team] = Math.max(0, scores[team] + delta);
+      const el = document.getElementById(`score-${team}`);
+      el.textContent = String(scores[team]);
+      if (!reduceMotion) gsap.fromTo(el, { scale: 1.25 }, { scale: 1, duration: 0.25, ease: "back.out(1.6)" });
+    }
+
+    // --- SLIDE 5: HUMAN BINGO 2D & 3D ---
+    const patternGrid = document.getElementById("pattern-grid");
+    for (let i = 0; i < 25; i++) {
+      const c = document.createElement("div");
+      c.className = "mini-cell";
+      c.textContent = i === 12 ? "★" : String(i + 1);
+      patternGrid.appendChild(c);
+    }
+
+    function showPattern(kind) {
+      const cells = Array.from(patternGrid.children);
+      cells.forEach((c) => c.classList.remove("lit"));
+      let idxs = [];
+      if (kind === "row") idxs = [10, 11, 12, 13, 14];
+      if (kind === "col") idxs = [2, 7, 12, 17, 22];
+      if (kind === "diag") idxs = [0, 6, 12, 18, 24];
+      if (kind === "x") idxs = [0, 4, 6, 8, 12, 16, 18, 20, 24];
+      if (kind === "full") idxs = Array.from({ length: 25 }, (_, i) => i);
+      idxs.forEach((i) => cells[i].classList.add("lit"));
+      if (!reduceMotion) {
+        gsap.from(idxs.map((i) => cells[i]), { scale: 0.65, duration: 0.28, stagger: 0.03, ease: "back.out(1.5)" });
+      }
+    }
+    showPattern("row");
+
+    function setHbView(v) {
+      hbView = v;
+      document.getElementById("hb-view-2d").classList.toggle("is-on", v === "2d");
+      document.getElementById("hb-view-3d").classList.toggle("is-on", v === "3d");
+      document.getElementById("hb-2d-stage").classList.toggle("hidden-view", v !== "2d");
+      document.getElementById("hb-3d-stage").classList.toggle("hidden-view", v !== "3d");
+      playHumanBingo(true);
+    }
+
+    function playHumanBingo(restart = false) {
+      if (hbView === "3d") {
+        if (hb3Tl) hb3Tl.kill();
+        gsap.set("#hb3-player", { left: 135, top: 265 });
+        gsap.set("#hb3-bubble", { autoAlpha: 0 });
+        gsap.set("#hb3-bingo", { autoAlpha: 0 });
+        hb3Tl = gsap.timeline();
+        hb3Tl
+          .to("#hb3-player", { left: 155, top: 155, duration: 0.65, ease: "power3.out" })
+          .to("#hb3-bubble", { autoAlpha: 1, duration: 0.25 })
+          .to("#hb3-bubble", { autoAlpha: 0, duration: 0.2, delay: 0.7 })
+          .to("#hb3-player", { left: 280, top: 180, duration: 0.6, ease: "power3.inOut" })
+          .to("#hb3-bingo", { autoAlpha: 1, duration: 0.35, ease: "back.out(1.6)" }, "+=0.35");
+        if (restart) hb3Tl.restart();
+      } else {
+        if (hbTl) hbTl.kill();
+        gsap.set("#hb-player", { x: 130, y: 265 });
+        gsap.set("#hb-bubble", { autoAlpha: 0, scale: 0.85 });
+        gsap.set("#hb-bingo-pop", { autoAlpha: 0, scale: 0.7 });
+        hbTl = gsap.timeline();
+        hbTl
+          .to("#hb-player", { x: 165, y: 145, duration: 0.65, ease: "power3.out" })
+          .to("#hb-bubble", { autoAlpha: 1, scale: 1, duration: 0.25, ease: "back.out(1.4)" })
+          .to("#hb-bubble", { autoAlpha: 0, duration: 0.2, delay: 0.7 })
+          .to("#hb-player", { x: 340, y: 185, duration: 0.6, ease: "power3.inOut" })
+          .to("#hb-bingo-pop", { autoAlpha: 1, scale: 1, duration: 0.35, ease: "back.out(1.6)" }, "+=0.35");
+        if (restart) hbTl.restart();
+      }
+    }
+    document.getElementById("hb-play").onclick = () => playHumanBingo(true);
+
+    // --- SLIDE 7: PLAYABLE 5x5 CSSC BINGO CARD ---
+    const boardEl = document.getElementById("bingo-board");
+    const bannerEl = document.getElementById("bingo-banner");
+    const cellEls = [];
+    const stamped = new Array(25).fill(false);
+    const WIN_LINES = [
+      [0,1,2,3,4], [5,6,7,8,9], [10,11,12,13,14], [15,16,17,18,19], [20,21,22,23,24],
+      [0,5,10,15,20], [1,6,11,16,21], [2,7,12,17,22], [3,8,13,18,23], [4,9,14,19,24],
+      [0,6,12,18,24], [4,6,12,16,20]
+    ];
+
+    BINGO_PROMPTS.forEach((txt, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "bingo-cell" + (idx === 12 ? " is-center" : "");
+      btn.innerHTML = `<span>${txt}</span><span class="stamp-mark">SIGNED ✓</span>`;
+      btn.onclick = () => {
+        stamped[idx] = !stamped[idx];
+        btn.classList.toggle("stamped", stamped[idx]);
+        if (!reduceMotion && stamped[idx]) {
+          gsap.fromTo(btn, { scale: 0.92 }, { scale: 1, duration: 0.25, ease: "back.out(1.6)" });
+        }
+        checkBingo();
+      };
+      boardEl.appendChild(btn);
+      cellEls.push(btn);
+    });
+
+    function checkBingo() {
+      cellEls.forEach((el) => el.classList.remove("winning"));
+      const winners = WIN_LINES.filter((line) => line.every((i) => stamped[i]));
+      if (winners.length > 0) {
+        winners.flat().forEach((i) => cellEls[i].classList.add("winning"));
+        bannerEl.style.display = "block";
+        if (!reduceMotion) gsap.fromTo(bannerEl, { y: 8, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.3, ease: "power3.out" });
+      } else {
+        bannerEl.style.display = "none";
+      }
+    }
+
+    function resetBingo() {
+      stamped.fill(false);
+      cellEls.forEach((el) => el.classList.remove("stamped", "winning"));
+      bannerEl.style.display = "none";
+    }
+
+    // --- INIT QUERY PARAMS + HASH ---
+    (function init() {
+      const params = new URLSearchParams(location.search);
+      const qView = params.get("view");
+      const qMode = params.get("mode");
+      if (qMode === "crumple" || qMode === "unfold") pcMode = qMode;
+      syncModeText();
+      if (qView === "3d" || qView === "2d") {
+        pcView = qView;
+        hbView = qView;
+        document.getElementById("pc-view-2d").classList.toggle("is-on", qView === "2d");
+        document.getElementById("pc-view-3d").classList.toggle("is-on", qView === "3d");
+        document.getElementById("pc-2d-stage").classList.toggle("hidden-view", qView !== "2d");
+        document.getElementById("pc-3d-stage").classList.toggle("hidden-view", qView !== "3d");
+        document.getElementById("hb-view-2d").classList.toggle("is-on", qView === "2d");
+        document.getElementById("hb-view-3d").classList.toggle("is-on", qView === "3d");
+        document.getElementById("hb-2d-stage").classList.toggle("hidden-view", qView !== "2d");
+        document.getElementById("hb-3d-stage").classList.toggle("hidden-view", qView !== "3d");
+      }
+      document.getElementById("pc-mode-unfold").classList.toggle("is-on-coral", pcMode === "unfold");
+      document.getElementById("pc-mode-crumple").classList.toggle("is-on-coral", pcMode === "crumple");
+
+      const m = location.hash.match(/^#slide-(\d+)$/);
+      if (m) {
+        const idx = Math.max(0, Math.min(slides.length - 1, parseInt(m[1], 10) - 1));
+        if (idx !== 0) {
+          slides[0].classList.remove("is-active");
+          gsap.set(slides[0], { autoAlpha: 0 });
+          current = idx;
+          slides[idx].classList.add("is-active");
+          gsap.set(slides[idx], { autoAlpha: 1 });
+          updateNavUI();
+        }
+      }
+      onSlideEnter(current, true);
+    })();
+  </script>
+</body>
+</html>
