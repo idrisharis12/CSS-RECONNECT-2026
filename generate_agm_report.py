@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the CSSC RE:CONNECT 2026 AGM Physical Mini-Games Report, Dual-Mode Rules & Printable Bingo Card (.docx)."""
+"""Generate CSSC RE:CONNECT 2026 AGM Mini-Games Report, Standalone Bingo Card & Hidden Flag Sheet (.docx)."""
 from __future__ import annotations
 
 import pathlib
@@ -11,7 +11,10 @@ from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import nsdecls, qn
 from docx.shared import Cm, Pt, RGBColor
 
-OUT_PATH = pathlib.Path("/home/blakie/Work/agm-mini-games/AGM_Mini_Games_Report_and_Rules.docx")
+OUT_DIR = pathlib.Path("/home/blakie/Work/agm-mini-games")
+OUT_REPORT = OUT_DIR / "AGM_Mini_Games_Report_and_Rules.docx"
+OUT_BINGO = OUT_DIR / "CSSC_RECONNECT_2026_Human_Bingo_Card.docx"
+OUT_FLAG = OUT_DIR / "CSSC_RECONNECT_2026_Hidden_Flag_Sheet.docx"
 
 COBALT = RGBColor(0x1B, 0x3B, 0x82)
 CHARCOAL = RGBColor(0x0F, 0x17, 0x2A)
@@ -54,7 +57,7 @@ def set_cell_shading(cell, fill_hex: str) -> None:
     cell._tc.get_or_add_tcPr().append(shading)
 
 
-def set_cell_margins(cell, top=85, bottom=85, left=130, right=130) -> None:
+def set_cell_margins(cell, top=80, bottom=80, left=120, right=120) -> None:
     tcPr = cell._tc.get_or_add_tcPr()
     tcMar = OxmlElement("w:tcMar")
     for edge, val in (("top", top), ("bottom", bottom), ("left", left), ("right", right)):
@@ -82,13 +85,13 @@ def set_table_borders(table, color="CBD5E1", sz="6") -> None:
 
 def add_heading(doc: Document, text: str, level: int = 1) -> None:
     p = doc.add_paragraph()
-    p.paragraph_format.space_before = Pt(11 if level == 1 else 7)
-    p.paragraph_format.space_after = Pt(4)
+    p.paragraph_format.space_before = Pt(10 if level == 1 else 6)
+    p.paragraph_format.space_after = Pt(3)
     p.paragraph_format.keep_with_next = True
     run = p.add_run(text)
     run.bold = True
     run.font.name = "Calibri"
-    run.font.size = Pt(13.5 if level == 1 else 11.2)
+    run.font.size = Pt(13 if level == 1 else 10.8)
     run.font.color.rgb = COBALT if level == 1 else CHARCOAL
     if level == 1:
         pPr = p._p.get_or_add_pPr()
@@ -98,37 +101,37 @@ def add_heading(doc: Document, text: str, level: int = 1) -> None:
         pPr.append(pBdr)
 
 
-def add_body(doc: Document, text: str, bold_prefix: str = "", space_after: float = 4) -> None:
+def add_body(doc: Document, text: str, bold_prefix: str = "", space_after: float = 3.5) -> None:
     p = doc.add_paragraph()
     p.paragraph_format.space_before = Pt(0)
     p.paragraph_format.space_after = Pt(space_after)
-    p.paragraph_format.line_spacing = 1.15
+    p.paragraph_format.line_spacing = 1.12
     if bold_prefix:
         r0 = p.add_run(bold_prefix)
         r0.bold = True
         r0.font.name = "Calibri"
-        r0.font.size = Pt(10.2)
+        r0.font.size = Pt(10)
         r0.font.color.rgb = CHARCOAL
     r1 = p.add_run(text)
     r1.font.name = "Calibri"
-    r1.font.size = Pt(10.2)
+    r1.font.size = Pt(10)
     r1.font.color.rgb = CHARCOAL
 
 
 def add_bullet(doc: Document, bold_prefix: str, text: str) -> None:
     p = doc.add_paragraph(style="List Bullet")
     p.paragraph_format.space_before = Pt(0)
-    p.paragraph_format.space_after = Pt(1.5)
-    p.paragraph_format.line_spacing = 1.08
+    p.paragraph_format.space_after = Pt(1.4)
+    p.paragraph_format.line_spacing = 1.07
     if bold_prefix:
         r0 = p.add_run(bold_prefix)
         r0.bold = True
         r0.font.name = "Calibri"
-        r0.font.size = Pt(9.7)
+        r0.font.size = Pt(9.6)
         r0.font.color.rgb = CHARCOAL
     r1 = p.add_run(text)
     r1.font.name = "Calibri"
-    r1.font.size = Pt(9.7)
+    r1.font.size = Pt(9.6)
     r1.font.color.rgb = CHARCOAL
 
 
@@ -140,14 +143,14 @@ def style_table(table, col_widths_cm: list[float], headers: list[str], rows: lis
         cell.width = Cm(col_widths_cm[j])
         cell.vertical_alignment = WD_ALIGN_VERTICAL.CENTER
         set_cell_shading(cell, "1B3B82")
-        set_cell_margins(cell, top=80, bottom=80, left=110, right=110)
+        set_cell_margins(cell, top=75, bottom=75, left=105, right=105)
         p = cell.paragraphs[0]
         p.paragraph_format.space_before = Pt(0)
         p.paragraph_format.space_after = Pt(0)
         r = p.add_run(h)
         r.bold = True
         r.font.name = "Calibri"
-        r.font.size = Pt(9.6)
+        r.font.size = Pt(9.5)
         r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
 
     for i, row_data in enumerate(rows, start=1):
@@ -157,167 +160,21 @@ def style_table(table, col_widths_cm: list[float], headers: list[str], rows: lis
             cell.width = Cm(col_widths_cm[j])
             cell.vertical_alignment = WD_ALIGN_VERTICAL.TOP
             set_cell_shading(cell, bg)
-            set_cell_margins(cell, top=75, bottom=75, left=110, right=110)
+            set_cell_margins(cell, top=70, bottom=70, left=105, right=105)
             p = cell.paragraphs[0]
             p.paragraph_format.space_before = Pt(0)
             p.paragraph_format.space_after = Pt(0)
-            p.paragraph_format.line_spacing = 1.12
+            p.paragraph_format.line_spacing = 1.1
             r = p.add_run(val)
             r.font.name = "Calibri"
-            r.font.size = Pt(9.4)
+            r.font.size = Pt(9.2)
             r.font.color.rgb = CHARCOAL
             if j == 0:
                 r.bold = True
 
 
-def build_report() -> None:
-    doc = Document()
-
-    for sec in doc.sections:
-        sec.page_width = Cm(21.0)
-        sec.page_height = Cm(29.7)
-        sec.top_margin = Cm(1.3)
-        sec.bottom_margin = Cm(1.3)
-        sec.left_margin = Cm(1.6)
-        sec.right_margin = Cm(1.6)
-
-    # Title Banner
-    title_tbl = doc.add_table(rows=1, cols=1)
-    title_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-    tcell = title_tbl.cell(0, 0)
-    tcell.width = Cm(17.8)
-    set_cell_shading(tcell, "1B3B82")
-    set_cell_margins(tcell, top=170, bottom=170, left=190, right=190)
-    tp = tcell.paragraphs[0]
-    tp.paragraph_format.space_after = Pt(3)
-    tr = tp.add_run("CSSC RE:CONNECT 2026 (AGM) — Physical Mini-Games Operations Report")
-    tr.bold = True
-    tr.font.name = "Calibri"
-    tr.font.size = Pt(15.5)
-    tr.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
-
-    subp = tcell.add_paragraph()
-    subp.paragraph_format.space_after = Pt(0)
-    subr = subp.add_run(
-        "Computer System Security Club (CSSC), UniKL MIIT · Official Rules, Dual-Mode Mechanics & Event Bingo Prompts\n"
-        "Programme & Activity Team: Muhammad Idris Haris (Lead, 5222611105) · Ema (Host) · Fahim Syamil · Shafiq Izzudin"
-    )
-    subr.font.name = "Calibri"
-    subr.font.size = Pt(9.6)
-    subr.font.color.rgb = RGBColor(0xE2, 0xE8, 0xF0)
-
-    meta_p = doc.add_paragraph()
-    meta_p.paragraph_format.space_before = Pt(6)
-    meta_p.paragraph_format.space_after = Pt(6)
-    mr = meta_p.add_run(
-        "Date: Saturday, 26 December 2026   |   Event: 3:00 PM – 5:00 PM (Games: 3:35 PM – 4:10 PM)   |   "
-        "Venue: Banquet Hall, Level 29, UniKL MIIT   |   Participants: 100"
-    )
-    mr.font.name = "Calibri"
-    mr.font.size = Pt(9.3)
-    mr.font.color.rgb = MUTED
-
-    # 1. Overview
-    add_heading(doc, "1. Activity Lineup Overview & Event Alignment", level=1)
-    add_body(
-        doc,
-        "Aligned with the CSSC RE:CONNECT 2026 Proposal and Job Scope, the Programme & Activity Team coordinates two physical "
-        "team-bonding mini-games (35 minutes total) between the High Committee handover (3:35 PM) and the Mi Goreng & Sirap Ice "
-        "refreshment break (4:10 PM). Total allocated budget is RM 40.00 for game materials plus RM 30.00 for 6 winner gifts (RM 5.00 each) from CSSC Club Fund."
-    )
-    ov_headers = ["Item", "Mini-Game 1: Paper Crumble / Uncrumble Relay", "Mini-Game 2: CSSC RE:CONNECT Human Bingo"]
-    ov_rows = [
-        ["Time Slot", "3:35 PM – 3:50 PM (15 minutes)", "3:50 PM – 4:10 PM (20 minutes)"],
-        ["Format", "Dual-mode one-handed physical team relay (Mode A: Unfold Ball -> Sheet; Mode B: Crumple Sheet -> Ball)", "Whole-hall cybersecurity & CSSC social ice-breaker"],
-        ["Player Count", "2–4 teams × 5–8 players/team (10–32 active per heat; 2 heats + Grand Final)", "Up to 100 participants simultaneously across Level 29 Banquet Hall"],
-        ["Key Equipment", "2 chairs per lane, 80–100 scrap/new A4 sheets (pre-crumpled for Mode A), stopwatch, recycling bag", "100+ printed 5×5 CSSC Bingo cards (Page 3), 100 pens, wireless mic, 6 winner prizes"],
-        ["Officials", "Host/Emcee: Ema & Idris | Lane Referees: Fahim Syamil & Shafiq Izzudin", "MC & Verification: Ema & Idris | Floor Marshals: Fahim Syamil & Shafiq Izzudin"],
-        ["Reference", "tiktok.com/@mommylen010/video/7718611080636878132 (Mode A Unfold)", "tiktok.com/@http.uti_/video/7533237310914153733"],
-    ]
-    ov_tbl = doc.add_table(rows=len(ov_rows) + 1, cols=3)
-    style_table(ov_tbl, [2.8, 7.5, 7.5], ov_headers, ov_rows)
-
-    # 2. Mini-Game 1: Paper Crumble / Uncrumble Relay (Dual-Mode)
-    add_heading(doc, "2. Mini-Game 1: Paper Crumble / Uncrumble Relay (Dual-Mode)", level=1)
-    add_body(
-        doc,
-        "Players race in relay lanes using strictly ONE hand (non-dominant hand locked behind their back). "
-        "To match the viral TikTok format while keeping classic relay flexibility, the game supports two distinct modes plus a Grand Final Tie-Breaker:",
-        bold_prefix="Overview: "
-    )
-
-    add_heading(doc, "2.1 Dual-Mode Gameplay Options", level=2)
-    add_bullet(
-        doc,
-        "Mode A — Unfold-to-Sheet (\"Paper Uncrumble\" / TikTok Mode, @mommylen010): ",
-        "Recommended for Heat 1 & Main Event. Start Chair holds a pile of pre-crumpled tight A4 paper balls. "
-        "Player grabs 1 crumpled ball with their active hand, holds the other hand behind their back, and opens/flattens "
-        "the ball completely in mid-air until all 4 corners are unfolded, then lays the flat sheet neatly onto the Target Chair."
-    )
-    add_bullet(
-        doc,
-        "Mode B — Crumple-to-Ball (\"Classic Paper Crumble\" Mode): ",
-        "Recommended for Heat 2 or Warm-Up. Start Chair holds a neat stack of flat A4 sheets. "
-        "Player grabs 1 flat sheet with their active hand, crumples it in mid-air into a compact tight ball using one hand only, "
-        "and drops it onto the Target Chair."
-    )
-    add_bullet(
-        doc,
-        "Grand Final / Tie-Breaker Combo (\"Crumple & Unfold\"): ",
-        "1v1 team captains start with 1 flat A4 sheet -> crumple it into a tight ball one-handed -> immediately unfold the same ball "
-        "back into a flat sheet one-handed -> place it flat on the Target Chair. First captain to finish 2 complete cycles wins."
-    )
-
-    add_heading(doc, "2.2 Court Setup & Step-by-Step Flow (Banquet Hall Stage Front)", level=2)
-    add_bullet(doc, "2-Chair Lane Layout: ", "Set 2–4 parallel lanes (1.5 m apart) in front of the Banquet Hall stage. Each lane has a Start/Supply Chair and a Target/Drop Chair spaced 1.5–2 meters apart.")
-    add_bullet(doc, "Step 1 — Ready Stance: ", "Teams of 5–8 players queue behind their Start Chair with non-dominant hands locked behind their backs.")
-    add_bullet(doc, "Step 2 — Single-Item Grab: ", "On Ema's whistle, Player 1 picks up exactly ONE item (1 crumpled ball in Mode A, or 1 flat sheet in Mode B).")
-    add_bullet(doc, "Step 3 — Mid-Air One-Handed Action: ", "Unfold completely to a flat sheet (Mode A) or crumple into a tight ball (Mode B) in mid-air without touching body or furniture.")
-    add_bullet(doc, "Step 4 — Target Chair Drop & Rotate: ", "Place the finished sheet/ball onto the Target Chair. Once it lands, Player 1 jogs to the back of the queue and Player 2 goes.")
-
-    add_heading(doc, "2.3 Official Rules, Fouls & Penalties (Both Modes)", level=2)
-    foul_headers = ["Infraction / Foul", "What Constitutes a Foul", "Official Penalty"]
-    foul_rows = [
-        ["Two-Handed Assist", "Free hand leaves the back or touches the paper at any point.", "Item is void (0 points); player must discard and take a fresh item."],
-        ["Body / Surface Pressing", "Pressing paper against chest, thigh, knee, chair, wall, or floor to flatten/crumple.", "Lane Referee (Fahim/Shafiq) calls 'Foul!'; item does not count."],
-        ["Incomplete Unfold (Mode A)", "Sheet placed on Target Chair still has folded corners or remains ball-shaped.", "Does not count until all 4 corners are opened flat with one hand."],
-        ["Paper Torn in Half (Mode A)", "Rushing causes the crumpled ball to rip into separate pieces while unfolding.", "Torn sheet is void; player must grab a new crumpled ball."],
-        ["Loose Sheet (Mode B)", "Dropping a flat or loosely pinched sheet instead of a compact ball.", "Does not count; player must re-crumple it one-handed."],
-        ["Multi-Grab / False Start", "Grabbing 2+ items at once or starting before teammate's paper lands.", "+5 second penalty or 1 valid point deducted."],
-    ]
-    foul_tbl = doc.add_table(rows=len(foul_rows) + 1, cols=3)
-    style_table(foul_tbl, [4.2, 7.6, 6.0], foul_headers, foul_rows)
-
-    add_heading(doc, "2.4 How Winners Are Decided & Tie-Breaker (Winning Team Prize)", level=2)
-    add_bullet(doc, "Valid Score Only: ", "At the final whistle, Lane Referees (Fahim Syamil & Shafiq Izzudin) count only valid items on the Target Chair (Mode A: fully unfolded flat untorn sheet; Mode B: tight compact ball; fouled items are removed and score 0).")
-    add_bullet(doc, "Heat-to-Final Bracket: ", "Heat 1 (Mode A Unfold) winner and Heat 2 (Mode B Crumple) winner advance to the Grand Final (Combo: Crumple & Unfold). The Grand Final winning team takes the Paper Crumble team prize (1 of the 6 Mini Game Winner Gifts).")
-    add_bullet(doc, "1v1 Sudden-Death Tie-Breaker: ", "If tied, each tied team nominates 1 captain to complete 1 full one-handed Crumple -> Unfold cycle; first captain to lay an untorn flat sheet cleanly on the Target Chair wins.")
-
-    # 3. Mini-Game 2: CSSC RE:CONNECT 2026 Human Bingo
-    add_heading(doc, "3. Mini-Game 2: CSSC RE:CONNECT 2026 Human Bingo", level=1)
-    add_body(
-        doc,
-        "Connect all 100 CSSC members, outgoing 2026 EXCO, and incoming 2027 committee across Level 29 Banquet Hall by matching "
-        "25 club, cybersecurity, and UniKL MIIT life prompts on a 5×5 Bingo card.",
-        bold_prefix="Objective: "
-    )
-
-    add_heading(doc, "3.1 Capacity, Setup & How to Play", level=2)
-    add_bullet(doc, "Participant Capacity & Timer: ", "Up to 100 participants simultaneously across the Banquet Hall (3:50 PM – 4:10 PM), with an active 3–5 minute round timer.")
-    add_bullet(doc, "Step 1 — Card Prep: ", "Distribute 1 printed 5×5 CSSC Bingo card (Page 3) and 1 pen per attendee. Write your own Name & Batch/Semester at the top.")
-    add_bullet(doc, "Step 2 — Mingle & Verify: ", "Walk around and talk to peers (including outgoing 2026 and incoming 2027 committee). Find someone who genuinely matches a prompt, write their name, and get their initials.")
-    add_bullet(doc, "Step 3 — Center Square (#13): ", "The center star square requires a signature from a CSSC High Committee member (2026 or 2027).")
-    add_bullet(doc, "Step 4 — Call 'BINGO!' & Live Check: ", "First participants to complete a 5-square line (horizontal, vertical, or diagonal) shout 'BINGO!' and bring their card to Ema & Idris on stage.")
-
-    add_heading(doc, "3.2 Anti-Cheat Rules, How Winners Are Decided & Tie-Breaker (5 Winner Gifts)", level=2)
-    add_bullet(doc, "No Self-Signing & Max 1 Square Per Person: ", "You cannot sign your own card, and each attendee may sign at most ONE square on your card.")
-    add_bullet(doc, "Top 5 Fastest Within 3–5 Minutes: ", "Host Ema sets a 3–5 minute timer. The 5 fastest participants to complete a valid 5-square line, shout 'BINGO!', and pass verification within the time limit win (5 of the 6 Mini Game Winner Gifts).")
-    add_bullet(doc, "Live 5-Person MC Verification: ", "Ema/Idris check 5 unique signatures (valid 2026/2027 High Committee signature if #13 is used) and read all 5 names aloud; all 5 peers must raise their hand to confirm. Invalid lines are voided and the next caller moves up.")
-    add_bullet(doc, "Time-Expiry Fallback & Tie-Breaker: ", "If fewer than 5 finish before time expires, remaining slots go to participants with the most unique verified signed squares; simultaneous ties are decided by total signed squares or a 10-second CSSC trivia question (total 6 gifts: 5 Bingo + 1 Crumble team @ RM 5.00 = RM 30.00).")
-
-    # Page 4: Standalone Printable 5x5 Human Bingo Card
-    doc.add_page_break()
-
+def add_bingo_card_page(doc: Document) -> None:
+    """Append the 1-page printable 5x5 CSSC RE:CONNECT 2026 Human Bingo Card."""
     b_title = doc.add_paragraph()
     b_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
     b_title.paragraph_format.space_before = Pt(0)
@@ -332,7 +189,7 @@ def build_report() -> None:
     b_sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
     b_sub.paragraph_format.space_after = Pt(5)
     bs_run = b_sub.add_run(
-        "Banquet Hall, Level 29, UniKL MIIT · 26 Dec 2026  |  Max 1 square per person · No self-signing · First to 5 in a row shouts BINGO!"
+        "Banquet Hall, Level 29, UniKL MIIT · 26 Dec 2026  |  Goal: 3 BINGO Lines in 5 Mins · Max 1 square per person · No self-signing"
     )
     bs_run.font.name = "Calibri"
     bs_run.font.size = Pt(8.8)
@@ -404,31 +261,226 @@ def build_report() -> None:
         r_line.font.size = Pt(8.0)
         r_line.font.color.rgb = MUTED
 
-    # Page 5: Run-of-Show & Budget / Materials Checklist
+
+def build_report() -> None:
+    doc = Document()
+
+    for sec in doc.sections:
+        sec.page_width = Cm(21.0)
+        sec.page_height = Cm(29.7)
+        sec.top_margin = Cm(1.3)
+        sec.bottom_margin = Cm(1.3)
+        sec.left_margin = Cm(1.6)
+        sec.right_margin = Cm(1.6)
+
+    # Title Banner
+    title_tbl = doc.add_table(rows=1, cols=1)
+    title_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+    tcell = title_tbl.cell(0, 0)
+    tcell.width = Cm(17.8)
+    set_cell_shading(tcell, "1B3B82")
+    set_cell_margins(tcell, top=155, bottom=155, left=180, right=180)
+    tp = tcell.paragraphs[0]
+    tp.paragraph_format.space_after = Pt(3)
+    tr = tp.add_run("CSSC RE:CONNECT 2026 (AGM) — Physical Mini-Games Operations Report")
+    tr.bold = True
+    tr.font.name = "Calibri"
+    tr.font.size = Pt(15)
+    tr.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+
+    subp = tcell.add_paragraph()
+    subp.paragraph_format.space_after = Pt(0)
+    subr = subp.add_run(
+        "Computer System Security Club (CSSC), UniKL MIIT · Find The Crumple Flag & CSSC Human Bingo\n"
+        "Programme & Activity Team: Muhammad Idris Haris (Lead, 5222611105) · Ema (Host) · Fahim Syamil · Shafiq Izzudin"
+    )
+    subr.font.name = "Calibri"
+    subr.font.size = Pt(9.4)
+    subr.font.color.rgb = RGBColor(0xE2, 0xE8, 0xF0)
+
+    meta_p = doc.add_paragraph()
+    meta_p.paragraph_format.space_before = Pt(5)
+    meta_p.paragraph_format.space_after = Pt(5)
+    mr = meta_p.add_run(
+        "Date: Saturday, 26 December 2026   |   Event: 3:00 PM – 5:00 PM (Games: 3:35 PM – 4:10 PM)   |   "
+        "Venue: Banquet Hall, Level 29, UniKL MIIT   |   Participants: 100"
+    )
+    mr.font.name = "Calibri"
+    mr.font.size = Pt(9.2)
+    mr.font.color.rgb = MUTED
+
+    # 1. Overview
+    add_heading(doc, "1. Activity Lineup Overview & Event Alignment", level=1)
+    add_body(
+        doc,
+        "Aligned with the CSSC RE:CONNECT 2026 Proposal and High Committee feedback, the Programme & Activity Team runs two "
+        "cybersecurity-themed physical mini-games (35 minutes total) between the High Committee handover (3:35 PM) and the Mi Goreng "
+        "& Sirap Ice break (4:10 PM). Budget: RM 40.00 supplies + RM 30.00 for 6 Mini Game Winner Gifts (RM 5.00 each, CSSC Club Fund)."
+    )
+    ov_headers = ["Item", "Mini-Game 1: Find The Crumple Flag", "Mini-Game 2: CSSC RE:CONNECT Human Bingo"]
+    ov_rows = [
+        ["Time Slot", "3:35 PM – 3:50 PM (15 minutes)", "3:50 PM – 4:10 PM (20 minutes · 5-min active timer)"],
+        ["Format", "Single-mode one-handed CTF relay: unfold crumpled balls to find the hidden Flag paper & race it to the Target Chair", "Whole-hall cybersecurity & CSSC social ice-breaker (Goal: 3 BINGO lines / 15 signatures)"],
+        ["Player Count", "2–4 teams × 5–8 players/team (10–32 active per heat; team-based win)", "Up to 100 participants simultaneously across Level 29 Banquet Hall"],
+        ["Key Equipment", "2 chairs per lane, many pre-crumpled blank A4 balls + 1 hidden Flag ball per pile, stopwatch, recycling bag", "105 printed 5×5 CSSC Bingo cards (Page 3), 100 pens, wireless mic, 5-min projector timer"],
+        ["Officials", "Host/Emcee: Ema & Idris | Lane Referees: Fahim Syamil & Shafiq Izzudin", "MC & Verification: Ema & Idris | Floor Marshals: Fahim Syamil & Shafiq Izzudin"],
+    ]
+    ov_tbl = doc.add_table(rows=len(ov_rows) + 1, cols=3)
+    style_table(ov_tbl, [2.8, 7.5, 7.5], ov_headers, ov_rows)
+
+    # 2. Mini-Game 1: Find The Crumple Flag
+    add_heading(doc, "2. Mini-Game 1: Find The Crumple Flag (Team Relay)", level=1)
+    add_body(
+        doc,
+        "A cybersecurity CTF twist on the one-handed paper-unfolding relay (inspired by @mommylen010). "
+        "Teams race to open crumpled paper balls using strictly ONE hand until a teammate uncovers the hidden Flag paper and delivers it to the Target Chair.",
+        bold_prefix="Objective: "
+    )
+
+    add_heading(doc, "2.1 Court Setup & Step-by-Step Gameplay", level=2)
+    add_bullet(doc, "2-Chair Lane Setup: ", "Set 2–4 parallel lanes (1.5 m apart) in front of the stage. Start Chair holds a large pile of pre-crumpled A4 balls—most are blank, and ONLY 1 ball in each team's pile contains the printed Flag (CSSC{CRUMPLE_FLAG_FOUND_2026}).")
+    add_bullet(doc, "Step 1 — One-Handed Grab: ", "Teams queue behind their Start Chair with non-dominant hands locked behind their backs. On Ema's whistle, Player 1 picks up 1 crumpled ball with their active hand only.")
+    add_bullet(doc, "Step 2 — Mid-Air Unfold & Inspect: ", "Holding the free hand behind their back (no chest, leg, or chair pressing), Player 1 opens the ball in mid-air to check if it is blank or contains the Flag.")
+    add_bullet(doc, "Step 3 — Run to Target Chair (Even if Blank!): ", "Whether the unfolded sheet is blank OR the Flag, the player MUST run to the Target Chair and place the opened sheet on it, then rotate to the back of the queue so Player 2 can grab the next ball.")
+    add_bullet(doc, "Step 4 — Flag Captured = Instant Team Win: ", "The moment a player uncovers the hidden Flag paper, unfolds it one-handed, and places it onto their team's Target Chair, that team wins the round!")
+
+    add_heading(doc, "2.2 Official Rules, Fouls & How Winners Are Decided", level=2)
+    foul_headers = ["Infraction / Foul", "What Constitutes a Foul", "Official Penalty"]
+    foul_rows = [
+        ["Two-Handed Assist", "Free hand leaves the back or touches the paper at any point.", "Item is void; if it was the Flag, team must re-crumple/return it or serve a 5s freeze."],
+        ["Body / Surface Pressing", "Pressing paper against chest, thigh, knee, chair, wall, or floor to open it.", "Lane Referee (Fahim/Shafiq) calls 'Foul!'; 5-second freeze penalty."],
+        ["Incomplete Unfold / Skip Run", "Dropping a still-crumpled ball or skipping the run to Target Chair on blank sheets.", "Next teammate cannot start until the unfolded sheet is placed on Target Chair."],
+        ["Multi-Grab / False Start", "Grabbing 2+ balls at once or starting before teammate places paper on Target Chair.", "Extra balls returned to pile + 5-second team freeze penalty."],
+    ]
+    foul_tbl = doc.add_table(rows=len(foul_rows) + 1, cols=3)
+    style_table(foul_tbl, [4.2, 7.6, 6.0], foul_headers, foul_rows)
+
+    add_bullet(doc, "Team-Based Winner (1 Team Prize): ", "Winners are decided as a TEAM, not individually. First team to cleanly place their unfolded Flag paper onto the Target Chair wins the heat/final (1 of the 6 Mini Game Winner Gifts).")
+
+    # 3. Mini-Game 2: CSSC RE:CONNECT 2026 Human Bingo
+    add_heading(doc, "3. Mini-Game 2: CSSC RE:CONNECT 2026 Human Bingo", level=1)
+    add_body(
+        doc,
+        "Connect all 100 CSSC members, outgoing 2026 EXCO, and incoming 2027 committee across Level 29 Banquet Hall by completing 3 BINGO lines (15 unique peer signatures) within a 5-minute timer.",
+        bold_prefix="Objective: "
+    )
+
+    add_heading(doc, "3.1 Setup, 3-Line Goal & 5-Minute Timer", level=2)
+    add_bullet(doc, "Step 1 — Card Prep: ", "Distribute 1 printed 5×5 CSSC Bingo card (Page 3) and 1 pen per attendee. Write your own Name & Batch/Semester at the top.")
+    add_bullet(doc, "Step 2 — Mingle for 3 BINGO Lines: ", "When Host Ema starts the 5-minute projector timer (Slide 8), mingle across the hall to complete 3 BINGO lines (horizontal, vertical, or diagonal = 15 squares). Center star (#13) requires a 2026 or 2027 High Committee signature.")
+    add_bullet(doc, "Step 3 — Call 'BINGO!' & Verify: ", "Once you have 3 completed lines, rush to Ema & Idris on stage for live verification.")
+
+    add_heading(doc, "3.2 Anti-Cheat Rules & How Winners Are Decided (5 Winner Gifts)", level=2)
+    add_bullet(doc, "No Self-Signing & Max 1 Square Per Person: ", "You cannot sign your own card, and each attendee may sign at most ONE square on your card.")
+    add_bullet(doc, "Top 5 Fastest Within 5 Minutes: ", "The 5 fastest participants to complete 3 verified BINGO lines within the 5-minute limit win (5 of the 6 Mini Game Winner Gifts). Ema/Idris spot-check names live; invalid lines are voided.")
+    add_bullet(doc, "Time-Expiry Fallback & Tie-Breaker: ", "If fewer than 5 participants finish 3 lines before 00:00, remaining slots go to cards with the MOST completed BINGO lines (tie-breaker: total unique signed squares -> 10-second CSSC trivia question).")
+
+    # Page 3: Standalone Printable 5x5 Human Bingo Card
+    doc.add_page_break()
+    add_bingo_card_page(doc)
+
+    # Page 4: Run-of-Show & Materials Checklist
     doc.add_page_break()
     add_heading(doc, "4. CSSC RE:CONNECT 2026 — Activity Block Run-of-Show", level=1)
     ros_headers = ["Official Time Slot", "Programme Segment", "Programme & Activity Team Actions"]
     ros_rows = [
-        ["3:35 PM – 3:40 PM", "Mini Game 1 Briefing", "Ema & Idris project 2D/3D slides (Slide 3); form 2–4 teams; Fahim & Shafiq set 2-chair lanes."],
-        ["3:40 PM – 3:50 PM", "Paper Crumble / Uncrumble Relay", "Run Heat 1 (Mode A: Unfold-to-Sheet), Heat 2 (Mode B: Crumple-to-Ball), and 1v1 Captain Final."],
-        ["3:50 PM – 3:53 PM", "Transition & Cleanup", "Collect paper sheets/balls into recycling bag; hand out 100 CSSC Bingo cards + pens."],
-        ["3:53 PM – 4:10 PM", "CSSC Human Bingo", "100 attendees mingle across Level 29 Banquet Hall; Ema & Idris verify 'BINGO!' claims live."],
+        ["3:35 PM – 3:40 PM", "Find The Crumple Flag Briefing", "Ema & Idris project 2D/3D Slide 3; form 2–4 teams; Fahim & Shafiq set 2-chair lanes & hide 1 Flag ball per pile."],
+        ["3:40 PM – 3:50 PM", "Find The Crumple Flag Relay", "Run heats/final: one-handed unfold, run every opened sheet to Target Chair; first team to land Flag wins."],
+        ["3:50 PM – 3:53 PM", "Transition & Cleanup", "Collect paper into recycling bag; hand out 100 CSSC Bingo cards + pens."],
+        ["3:53 PM – 4:08 PM", "CSSC Human Bingo (5-Min Timer)", "Run Slide 8 05:00 timer; 100 attendees aim for 3 BINGO lines; Ema & Idris verify Top 5 fastest finishers."],
         ["4:10 PM – 4:30 PM", "Refreshment Break & Networking", "Welfare Team serves Mi Goreng & Sirap Ice; anonymous member feedback collection."],
-        ["4:30 PM – 4:40 PM", "Mini Games Prize-Giving", "Award 6 Mini Game Winner Gifts (RM 5.00 × 6 = RM 30.00) before Lucky Draw (4:40 PM)."],
+        ["4:30 PM – 4:40 PM", "Mini Games Prize-Giving", "Award 6 Mini Game Winner Gifts (5 Human Bingo + 1 Find The Crumple Flag Team @ RM 5.00 = RM 30.00)."],
     ]
     ros_tbl = doc.add_table(rows=len(ros_rows) + 1, cols=3)
     style_table(ros_tbl, [3.4, 4.6, 9.8], ros_headers, ros_rows)
 
     add_heading(doc, "5. Materials, Budget (RM 40 + RM 30) & Team Readiness Checklist", level=1)
-    add_bullet(doc, "Paper Crumble / Uncrumble (within RM 40 Activities Budget): ", "4–8 banquet chairs (2 per lane), 100 A4 sheets (pre-crumple 50 balls before 3:30 PM for Mode A), masking tape, recycling bag.")
-    add_bullet(doc, "Human Bingo (within RM 40 Activities Budget): ", "105 printed copies of Page 3 (CSSC RE:CONNECT 2026 Human Bingo), 100 ballpoint pens, MC verification clipboard.")
-    add_bullet(doc, "Prizes (RM 30.00 CSSC Club Fund): ", "Confirm 6 Mini Game Winner Gifts (RM 5.00 each) with Treasurer Armand Ariff prior to 3:00 PM.")
-    add_bullet(doc, "AV & Technical (with Production Lead Fareez): ", "Load AGM_Mini_Games_Interactive_2D_Slides.html on Banquet Hall projector laptop, test 2D/3D toggles, live timer, and 2 wireless mics.")
+    add_bullet(doc, "Find The Crumple Flag (within RM 40 Activities Budget): ", "4–8 banquet chairs (2 per lane), 100+ A4 sheets (print CSSC_RECONNECT_2026_Hidden_Flag_Sheet.docx for the hidden Flag balls; pre-crumple all balls before 3:30 PM), masking tape, recycling bag.")
+    add_bullet(doc, "Human Bingo (within RM 40 Activities Budget): ", "105 printed copies of CSSC_RECONNECT_2026_Human_Bingo_Card.docx (for Fahim), 100 ballpoint pens, MC verification clipboard.")
+    add_bullet(doc, "Prizes (RM 30.00 CSSC Club Fund): ", "Confirm 6 Mini Game Winner Gifts (RM 5.00 each: 5 Bingo winners + 1 Flag team) with Treasurer Armand Ariff prior to 3:00 PM.")
+    add_bullet(doc, "AV & Technical (with Production Lead Fareez): ", "Load https://idrisharis12.github.io/CSS-RECONNECT-2026/ (or local index.html) on Banquet Hall projector laptop, test 2D/3D toggles & Slide 8 5-min Bingo timer.")
 
-    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    doc.save(str(OUT_PATH))
-    print(f"Saved {OUT_PATH} ({OUT_PATH.stat().st_size} bytes)")
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    doc.save(str(OUT_REPORT))
+    print(f"Saved {OUT_REPORT} ({OUT_REPORT.stat().st_size} bytes)")
+
+
+def build_standalone_bingo_docx() -> None:
+    doc = Document()
+    for sec in doc.sections:
+        sec.page_width = Cm(21.0)
+        sec.page_height = Cm(29.7)
+        sec.top_margin = Cm(1.3)
+        sec.bottom_margin = Cm(1.3)
+        sec.left_margin = Cm(1.6)
+        sec.right_margin = Cm(1.6)
+    add_bingo_card_page(doc)
+    doc.save(str(OUT_BINGO))
+    print(f"Saved {OUT_BINGO} ({OUT_BINGO.stat().st_size} bytes)")
+
+
+def build_hidden_flag_docx() -> None:
+    doc = Document()
+    for sec in doc.sections:
+        sec.page_width = Cm(21.0)
+        sec.page_height = Cm(29.7)
+        sec.top_margin = Cm(2.2)
+        sec.bottom_margin = Cm(2.2)
+        sec.left_margin = Cm(2.0)
+        sec.right_margin = Cm(2.0)
+
+    banner = doc.add_table(rows=1, cols=1)
+    banner.alignment = WD_TABLE_ALIGNMENT.CENTER
+    set_table_borders(banner, color="B91C1C", sz="18")
+    cell = banner.cell(0, 0)
+    cell.width = Cm(17.0)
+    set_cell_shading(cell, "FEF3C7")
+    set_cell_margins(cell, top=550, bottom=550, left=300, right=300)
+
+    p0 = cell.paragraphs[0]
+    p0.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p0.paragraph_format.space_after = Pt(12)
+    r0 = p0.add_run("CSSC RE:CONNECT 2026 · MINI-GAME 1")
+    r0.bold = True
+    r0.font.name = "Calibri"
+    r0.font.size = Pt(16)
+    r0.font.color.rgb = COBALT
+
+    p1 = cell.add_paragraph()
+    p1.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p1.paragraph_format.space_after = Pt(14)
+    r1 = p1.add_run("🚩 FLAG CAPTURED! 🚩")
+    r1.bold = True
+    r1.font.name = "Calibri"
+    r1.font.size = Pt(36)
+    r1.font.color.rgb = CORAL
+
+    p2 = cell.add_paragraph()
+    p2.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p2.paragraph_format.space_after = Pt(18)
+    r2 = p2.add_run("CSSC{CRUMPLE_FLAG_FOUND_2026}")
+    r2.bold = True
+    r2.font.name = "Consolas"
+    r2.font.size = Pt(22)
+    r2.font.color.rgb = CHARCOAL
+
+    p3 = cell.add_paragraph()
+    p3.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p3.paragraph_format.space_after = Pt(0)
+    r3 = p3.add_run(
+        "RUN THIS SHEET TO YOUR TARGET CHAIR WITH ONE HAND TO WIN!\n"
+        "Computer System Security Club (CSSC) · UniKL MIIT · Banquet Hall Level 29"
+    )
+    r3.bold = True
+    r3.font.name = "Calibri"
+    r3.font.size = Pt(13)
+    r3.font.color.rgb = MUTED
+
+    doc.save(str(OUT_FLAG))
+    print(f"Saved {OUT_FLAG} ({OUT_FLAG.stat().st_size} bytes)")
 
 
 if __name__ == "__main__":
     build_report()
+    build_standalone_bingo_docx()
+    build_hidden_flag_docx()
