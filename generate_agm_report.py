@@ -118,17 +118,17 @@ def add_body(doc: Document, text: str, bold_prefix: str = "", space_after: float
 def add_bullet(doc: Document, bold_prefix: str, text: str) -> None:
     p = doc.add_paragraph(style="List Bullet")
     p.paragraph_format.space_before = Pt(0)
-    p.paragraph_format.space_after = Pt(2.5)
-    p.paragraph_format.line_spacing = 1.14
+    p.paragraph_format.space_after = Pt(1.5)
+    p.paragraph_format.line_spacing = 1.08
     if bold_prefix:
         r0 = p.add_run(bold_prefix)
         r0.bold = True
         r0.font.name = "Calibri"
-        r0.font.size = Pt(10)
+        r0.font.size = Pt(9.7)
         r0.font.color.rgb = CHARCOAL
     r1 = p.add_run(text)
     r1.font.name = "Calibri"
-    r1.font.size = Pt(10)
+    r1.font.size = Pt(9.7)
     r1.font.color.rgb = CHARCOAL
 
 
@@ -176,8 +176,8 @@ def build_report() -> None:
     for sec in doc.sections:
         sec.page_width = Cm(21.0)
         sec.page_height = Cm(29.7)
-        sec.top_margin = Cm(1.5)
-        sec.bottom_margin = Cm(1.5)
+        sec.top_margin = Cm(1.3)
+        sec.bottom_margin = Cm(1.3)
         sec.left_margin = Cm(1.6)
         sec.right_margin = Cm(1.6)
 
@@ -288,6 +288,11 @@ def build_report() -> None:
     foul_tbl = doc.add_table(rows=len(foul_rows) + 1, cols=3)
     style_table(foul_tbl, [4.2, 7.6, 6.0], foul_headers, foul_rows)
 
+    add_heading(doc, "2.4 How Winners Are Decided & Tie-Breaker (3 Winner Gifts)", level=2)
+    add_bullet(doc, "Valid Score Only: ", "At the final whistle, Lane Referees (Fahim Syamil & Shafiq Izzudin) count only valid items on the Target Chair (Mode A: fully unfolded flat untorn sheet; Mode B: tight compact ball; fouled items are removed and score 0).")
+    add_bullet(doc, "Heat-to-Final Bracket: ", "Heat 1 (Mode A Unfold) winner and Heat 2 (Mode B Crumple) winner advance to the Grand Final (Combo: Crumple & Unfold). Top 3 winning team representatives/captains receive 3 Winner Gifts.")
+    add_bullet(doc, "1v1 Sudden-Death Tie-Breaker: ", "If tied, each tied team nominates 1 captain to complete 1 full one-handed Crumple -> Unfold cycle; first captain to lay an untorn flat sheet cleanly on the Target Chair wins.")
+
     # 3. Mini-Game 2: CSSC RE:CONNECT 2026 Human Bingo
     add_heading(doc, "3. Mini-Game 2: CSSC RE:CONNECT 2026 Human Bingo", level=1)
     add_body(
@@ -304,10 +309,11 @@ def build_report() -> None:
     add_bullet(doc, "Step 3 — Center Square (#13): ", "The center star square requires a signature from a CSSC High Committee member (2026 or 2027).")
     add_bullet(doc, "Step 4 — Call 'BINGO!' & Live Check: ", "First participants to complete a 5-square line (horizontal, vertical, or diagonal) shout 'BINGO!' and bring their card to Ema & Idris on stage.")
 
-    add_heading(doc, "3.2 Anti-Cheat Rules & Prize Allocation", level=2)
+    add_heading(doc, "3.2 Anti-Cheat Rules, How Winners Are Decided & Tie-Breaker (3 Winner Gifts)", level=2)
     add_bullet(doc, "No Self-Signing & Max 1 Square Per Person: ", "You cannot sign your own card, and each attendee may sign at most ONE square on your card.")
-    add_bullet(doc, "Live 5-Person MC Verification: ", "Ema/Idris read all 5 names aloud; each named attendee must raise their hand in the hall to confirm. Duplicate or fake signatures void that line.")
-    add_bullet(doc, "Prize Allocation (6 Gifts Total): ", "Allocate 3–4 prizes to the fastest verified Paper Crumble Relay winning team/captains and 2–3 prizes to the fastest verified Human Bingo winners (total 6 Mini Game Winner Gifts @ RM 5.00 = RM 30.00, awarded at 4:30 PM).")
+    add_bullet(doc, "Order of Finish (1st, 2nd, 3rd): ", "First 3 attendees to complete a valid 5-square line (horizontal, vertical, or diagonal), shout 'BINGO!', and reach the MC Stage (Ema & Idris) are verified in exact arrival order.")
+    add_bullet(doc, "Live 5-Person MC Verification: ", "Ema/Idris check 5 unique signatures (valid 2026/2027 High Committee signature if #13 is used) and read all 5 names aloud; all 5 peers must raise their hand to confirm. Any invalid line is voided and the next caller moves up.")
+    add_bullet(doc, "Simultaneous Tie-Breaker & Prizes: ", "If two callers tie for the 3rd prize slot, whoever has more total unique signed squares on their card wins; if still tied, a 10-second CSSC trivia question from Ema decides it. Total 6 Mini Game Winner Gifts (3 + 3 @ RM 5.00 = RM 30.00) are awarded at 4:30 PM.")
 
     # Page 4: Standalone Printable 5x5 Human Bingo Card
     doc.add_page_break()
